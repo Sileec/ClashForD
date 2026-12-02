@@ -1,11 +1,11 @@
 # NAME: AdvertisingLite
 # AUTHOR: Sileec/ClashForD (self-aggregated)
-# UPDATED: 2026-12-01 09:47:37
+# UPDATED: 2026-12-02 16:39:10
 # SOURCES: BanAD.list, BanEasyList.list, BanEasyListChina.list, anti-ad-domains.txt, NobyDa-AD_Block.txt
 # DOMAIN-KEYWORD: 23
-# DOMAIN-SUFFIX: 129134
+# DOMAIN-SUFFIX: 130109
 # IP-CIDR: 109
-# TOTAL: 129266
+# TOTAL: 130241
 payload:
   - DOMAIN-KEYWORD,admarvel
   - DOMAIN-KEYWORD,admaster
