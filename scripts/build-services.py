@@ -14,8 +14,9 @@ Inputs:
 Mapping (geosite -> our file):
   Direct copies (MRS used as-is):
     apple, netflix, youtube, spotify, amazon, google,
-    category-emby -> Apple_Domain, Netflix_Domain,
-    YouTube_Domain, Spotify_Domain, Amazon_Domain, Google_Domain, Emby
+    category-emby, github -> Apple_Domain, Netflix_Domain,
+    YouTube_Domain, Spotify_Domain, Amazon_Domain, Google_Domain, Emby,
+    Github
   Merges (MRS -> text -> merge + supplement -> dedup -> MRS):
     Microsoft.mrs = geosite/microsoft + geosite/linkedin + microsoft.txt
     iCloud.mrs    = geosite/icloud + icloud.txt
@@ -36,6 +37,10 @@ Notes:
   still lands in the iCloud group. No filtering needed.
 - Gemini/Claude domains are inline rules in the yaml (before Google_Domain),
   so google-gemini.mrs is not merged into Google_Domain.
+- geosite microsoft includes the github category (GitHub is a Microsoft
+  subsidiary), so Github.mrs is built and the yaml evaluates
+  RULE-SET,Github BEFORE RULE-SET,Microsoft; otherwise GitHub traffic
+  lands in the Microsoft group (found 2026-12-04).
 """
 
 import argparse
@@ -52,6 +57,7 @@ DIRECT = {
     "amazon": "Amazon_Domain.mrs",
     "google": "Google_Domain.mrs",
     "category-emby": "Emby.mrs",
+    "github": "Github.mrs",
 }
 
 MERGES = {
