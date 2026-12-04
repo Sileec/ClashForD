@@ -424,6 +424,7 @@ rules:
 - DOMAIN-KEYWORD,grok,Grok
 - RULE-SET,Copilot_Domain,Microsoft
 - RULE-SET,Copilot_IP,Microsoft
+- RULE-SET,Github,Github
 - RULE-SET,Microsoft,Microsoft
 - DOMAIN-SUFFIX,1drv.com,OneDrive
 - DOMAIN-SUFFIX,1drv.ms,OneDrive
@@ -533,13 +534,6 @@ rules:
 - IP-CIDR6,2001:b28:f23d::/48,Telegram,no-resolve
 - IP-CIDR6,2001:b28:f23f::/48,Telegram,no-resolve
 - IP-CIDR6,2001:67c:4e8::/48,Telegram,no-resolve
-- DOMAIN-SUFFIX,github.com,Github
-- DOMAIN-SUFFIX,githubusercontent.com,Github
-- DOMAIN-SUFFIX,githubassets.com,Github
-- DOMAIN-SUFFIX,raw.githubusercontent.com,Github
-- DOMAIN-SUFFIX,github.io,Github
-- DOMAIN-SUFFIX,github.dev,Github
-- DOMAIN-SUFFIX,githubstatus.com,Github
 - DOMAIN-SUFFIX,speedtest.net,Speedtest
 - DOMAIN-SUFFIX,speedtest.com,Speedtest
 - DOMAIN-SUFFIX,ookla.com,Speedtest
@@ -693,6 +687,12 @@ rule-providers:
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Microsoft.mrs
+  Github:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Github.mrs
   Copilot_Domain:
     type: http
     behavior: domain
