@@ -93,7 +93,7 @@ proxy-groups:
   type: select
   proxies:
   - Tailscale-Air
-  - Tailscale-Mini
+  - Tailscale-iPhone
   - DIRECT
 - name: Apple Push
   type: fallback
