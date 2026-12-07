@@ -138,14 +138,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Final.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - DIRECT
 - name: tailnet
   type: select
@@ -159,20 +157,8 @@ proxy-groups:
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
-  - 🇲🇴 MO-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🇬🇧 UK-Auto
-  - 🇩🇪 DE-Auto
-  - 🇫🇷 FR-Auto
-  - 🇨🇦 CA-Auto
-  - 🇦🇺 AU-Auto
   - 🇰🇷 KR-Auto
-  - 🇳🇱 NL-Auto
-  - 🇨🇭 CH-Auto
-  - 🇮🇳 IN-Auto
-  - 🇵🇭 PH-Auto
-  - 🇲🇾 MY-Auto
   - DIRECT
   url: https://captive.apple.com/hotspot-detect.html
   interval: 900
@@ -181,27 +167,17 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Server.png
   include-all: true
   include-all-proxies: true
-- name: 🌍 Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  include-all-proxies: true
-  url: https://www.gstatic.com/generate_204
-  interval: 900
-  tolerance: 50
 - name: YouTube
   type: select
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/YouTube.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Netflix
@@ -209,14 +185,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Netflix.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Disney+
@@ -224,14 +198,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Disney+.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Emby
@@ -239,14 +211,12 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Spotify
@@ -254,14 +224,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Spotify.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: TikTok
@@ -269,14 +237,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/TikTok.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Twitch
@@ -284,14 +250,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Twitch.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: GPT
@@ -299,15 +263,13 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/ChatGPT.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇺🇸 US-Manual
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Gemini
@@ -315,15 +277,13 @@ proxy-groups:
   icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/google-gemini.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇺🇸 US-Manual
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Claude
@@ -331,14 +291,12 @@ proxy-groups:
   icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/anthropic.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Grok
@@ -346,15 +304,13 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Grok.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇺🇸 US-Manual
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Microsoft
@@ -362,7 +318,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - PROXY-Gate
   - DIRECT
@@ -371,7 +326,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - PROXY-Gate
   - DIRECT
@@ -380,7 +334,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/Outlook.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - PROXY-Gate
   - DIRECT
@@ -389,14 +342,12 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/Google.PNG
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Apple
@@ -404,7 +355,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_2.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇺🇸 US-Manual
@@ -415,14 +365,12 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/iCloud.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Amazon
@@ -430,14 +378,12 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Amazon.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Meta
@@ -445,7 +391,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/Meta.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇺🇸 US-Meta
@@ -456,7 +401,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/X.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇺🇸 US-Manual
@@ -467,14 +411,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Telegram.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Github
@@ -482,14 +424,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/GitHub.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 - name: Speedtest
@@ -497,14 +437,12 @@ proxy-groups:
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Speedtest.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - 🌍 Global-Fallback
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🗺️ EUR-Manual
+  - 🇰🇷 KR-Auto
   - PROXY-Gate
   - DIRECT
 
@@ -519,7 +457,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]US[\]]|^US$|USA|United[ _-]?States|\bUS\b|美国|美國|🇺🇸)'
   url: https://www.gstatic.com/generate_204
-  interval: 7200
+  interval: 10800
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇸🇬 SG-Auto
@@ -528,7 +466,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]SG[\]]|^SG$|Singapore|\bSG\b|新加坡|狮城|🇸🇬)'
   url: https://www.gstatic.com/generate_204
-  interval: 7200
+  interval: 10800
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇭🇰 HK-Auto
@@ -537,16 +475,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]HK[\]]|^HK$|Hong[ _-]?Kong|\bHK\b|香港|🇭🇰)'
   url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇲🇴 MO-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]MO[\]]|^MO$|Macau|Macao|\bMO\b|澳门|澳門|🇲🇴)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
+  interval: 10800
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇯🇵 JP-Auto
@@ -555,61 +484,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]JP[\]]|^JP$|Japan|\bJP\b|日本|东京|大阪|🇯🇵)'
   url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇹🇼 TW-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]TW[\]]|^TW$|Taiwan|Taibei|Taipei|\bTW\b|台湾|臺灣|台北|高雄|🇹🇼)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇬🇧 UK-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]UK[\]]|^UK$|United[ _-]?Kingdom|Britain|England|\bUK\b|英国|英國|伦敦|🇬🇧)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇩🇪 DE-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]DE[\]]|^DE$|Germany|Deutschland|\bDE\b|德国|德國|法兰克福|🇩🇪)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇫🇷 FR-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]FR[\]]|^FR$|France|\bFR\b|法国|法國|巴黎|🇫🇷)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇨🇦 CA-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]CA[\]]|^CA$|Canada|\bCA\b|加拿大|🇨🇦)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇦🇺 AU-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]AU[\]]|^AU$|Australia|\bAU\b|澳大利亚|澳洲|澳大利亞|🇦🇺)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
+  interval: 10800
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇰🇷 KR-Auto
@@ -618,52 +493,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]KR[\]]|^KR$|Korea|South[ _-]?Korea|\bKR\b|韩国|韓國|首尔|首爾|🇰🇷)'
   url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇳🇱 NL-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]NL[\]]|^NL$|Netherlands|Dutch|\bNL\b|荷兰|荷蘭|阿姆斯特丹|🇳🇱)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇨🇭 CH-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]CH[\]]|^CH$|Switzerland|Swiss|\bCH\b|瑞士|苏黎世|蘇黎世|日内瓦|日內瓦|🇨🇭)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇮🇳 IN-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]IN[\]]|^IN$|India|Indian|\bIN\b|印度|🇮🇳)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇵🇭 PH-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]PH[\]]|^PH$|Philippines|Filipino|\bPH\b|菲律宾|菲律賓|马尼拉|馬尼拉|🇵🇭)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
-  tolerance: 50
-  empty-fallback: REJECT
-- name: 🇲🇾 MY-Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all: true
-  filter: '(?i)([\[]MY[\]]|^MY$|Malaysia|Malaysian|\bMY\b|马来西亚|馬來西亞|吉隆坡|🇲🇾)'
-  url: https://www.gstatic.com/generate_204
-  interval: 7200
+  interval: 10800
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇺🇸 US-Manual
@@ -678,57 +508,16 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]US[\]]|^US$|USA|United[ _-]?States|\bUS\b|美国|美國|🇺🇸)'
   empty-fallback: REJECT
-- name: 🗺️ EUR-Manual
-  type: select
-  icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Europe_Map.png
-  proxies:
-  - 🇬🇧 UK-Auto
-  - 🇩🇪 DE-Auto
-  - 🇫🇷 FR-Auto
-- name: APNs-Fallback
-  type: fallback
-  proxies:
-  - 🇺🇸 US-Auto
-  - 🇸🇬 SG-Auto
-  - 🇭🇰 HK-Auto
-  - 🇲🇴 MO-Auto
-  - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🇬🇧 UK-Auto
-  - 🇩🇪 DE-Auto
-  - 🇫🇷 FR-Auto
-  - 🇨🇦 CA-Auto
-  - 🇦🇺 AU-Auto
-  - 🇰🇷 KR-Auto
-  - 🇳🇱 NL-Auto
-  - 🇨🇭 CH-Auto
-  - 🇮🇳 IN-Auto
-  - 🇵🇭 PH-Auto
-  - 🇲🇾 MY-Auto
-  url: https://captive.apple.com/hotspot-detect.html
-  interval: 900
 - name: 🌍 Global-Fallback
   type: fallback
   proxies:
   - 🇺🇸 US-Auto
   - 🇸🇬 SG-Auto
   - 🇭🇰 HK-Auto
-  - 🇲🇴 MO-Auto
   - 🇯🇵 JP-Auto
-  - 🇹🇼 TW-Auto
-  - 🇬🇧 UK-Auto
-  - 🇩🇪 DE-Auto
-  - 🇫🇷 FR-Auto
-  - 🇨🇦 CA-Auto
-  - 🇦🇺 AU-Auto
   - 🇰🇷 KR-Auto
-  - 🇳🇱 NL-Auto
-  - 🇨🇭 CH-Auto
-  - 🇮🇳 IN-Auto
-  - 🇵🇭 PH-Auto
-  - 🇲🇾 MY-Auto
   url: https://www.gstatic.com/generate_204
-  interval: 43200
+  interval: 10800
 
 rules:
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
