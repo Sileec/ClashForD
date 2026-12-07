@@ -810,7 +810,8 @@ rules:
 - DOMAIN-SUFFIX,ttvnw.net,Twitch
 - DOMAIN-SUFFIX,twitchsvc.net,Twitch
 - RULE-SET,OpenAI_Domain,GPT
-- DOMAIN,cdn.openaimerge.com,GPT
+- DOMAIN-SUFFIX,openaimerge.com,GPT
+- DOMAIN-SUFFIX,searchgpt.com,GPT
 - DOMAIN,setup.auth.openai.com,GPT
 - DOMAIN,cdn.workos.com,GPT
 - DOMAIN,forwarder.workos.com,GPT
