@@ -3,8 +3,8 @@
  *
  * 职责（只做动态部分，不碰 Rules / DNS / TUN）：
  *  1. 按节点名正则划分地区，生成地区 Auto 组（url-test）
- *  2. 生成 US-Manual / US-Meta / EUR-Manual（select，复用同地区成员）
- *  3. 生成 APNs-Fallback / 🌍 Global-Fallback（依赖地区组）
+ *  2. 生成 US-Manual / US-Meta（select，复用同地区成员）
+ *  3. 生成 🌍 Global-Fallback（依赖地区组）
  *  4. 按每组精选表把地区选项插入 PROXY-Gate / 服务策略组
  *     （Apple Push 为静态 fallback，脚本不碰）
  *
@@ -29,28 +29,8 @@ function main(config) {
     { name: "🇺🇸 US", filter: /([\[]US[\]]|^US$|USA|United[ _-]?States|\bUS\b|美国|美國|🇺🇸)/i },
     { name: "🇸🇬 SG", filter: /([\[]SG[\]]|^SG$|Singapore|\bSG\b|新加坡|狮城|🇸🇬)/i },
     { name: "🇭🇰 HK", filter: /([\[]HK[\]]|^HK$|Hong[ _-]?Kong|\bHK\b|香港|🇭🇰)/i },
-    { name: "🇲🇴 MO", filter: /([\[]MO[\]]|^MO$|Macau|Macao|\bMO\b|澳门|澳門|🇲🇴)/i },
     { name: "🇯🇵 JP", filter: /([\[]JP[\]]|^JP$|Japan|\bJP\b|日本|东京|大阪|🇯🇵)/i },
-    { name: "🇹🇼 TW", filter: /([\[]TW[\]]|^TW$|Taiwan|Taibei|Taipei|\bTW\b|台湾|臺灣|台北|高雄|🇹🇼)/i },
-    { name: "🇬🇧 UK", filter: /([\[]UK[\]]|^UK$|United[ _-]?Kingdom|Britain|England|\bUK\b|英国|英國|伦敦|🇬🇧)/i },
-    { name: "🇩🇪 DE", filter: /([\[]DE[\]]|^DE$|Germany|Deutschland|\bDE\b|德国|德國|法兰克福|🇩🇪)/i },
-    { name: "🇫🇷 FR", filter: /([\[]FR[\]]|^FR$|France|\bFR\b|法国|法國|巴黎|🇫🇷)/i },
-    { name: "🇷🇺 RU", filter: /([\[]RU[\]]|^RU$|Russia|Russian[ _-]?Federation|\bRU\b|俄罗斯|俄羅斯|莫斯科|伯力|🇷🇺)/i },
-    { name: "🇨🇦 CA", filter: /([\[]CA[\]]|^CA$|Canada|\bCA\b|加拿大|🇨🇦)/i },
-    { name: "🇦🇺 AU", filter: /([\[]AU[\]]|^AU$|Australia|\bAU\b|澳大利亚|澳洲|澳大利亞|🇦🇺)/i },
     { name: "🇰🇷 KR", filter: /([\[]KR[\]]|^KR$|Korea|South[ _-]?Korea|\bKR\b|韩国|韓國|首尔|首爾|🇰🇷)/i },
-    { name: "🇮🇹 IT", filter: /([\[]IT[\]]|^IT$|Italy|Italian|\bIT\b|意大利|義大利|米兰|米蘭|罗马|羅馬|🇮🇹)/i },
-    { name: "🇪🇸 ES", filter: /([\[]ES[\]]|^ES$|Spain|Spanish|\bES\b|西班牙|马德里|馬德里|🇪🇸)/i },
-    { name: "🇳🇱 NL", filter: /([\[]NL[\]]|^NL$|Netherlands|Dutch|\bNL\b|荷兰|荷蘭|阿姆斯特丹|🇳🇱)/i },
-    { name: "🇫🇮 FI", filter: /([\[]FI[\]]|^FI$|Finland|Finnish|\bFI\b|芬兰|芬蘭|赫尔辛基|赫爾辛基|🇫🇮)/i },
-    { name: "🇳🇴 NO", filter: /([\[]NO[\]]|^NO$|Norway|Norwegian|\bNO\b|挪威|奥斯陆|奧斯陸|🇳🇴)/i },
-    { name: "🇸🇪 SE", filter: /([\[]SE[\]]|^SE$|Sweden|Swedish|\bSE\b|瑞典|斯德哥尔摩|斯德哥爾摩|🇸🇪)/i },
-    { name: "🇨🇭 CH", filter: /([\[]CH[\]]|^CH$|Switzerland|Swiss|\bCH\b|瑞士|苏黎世|蘇黎世|日内瓦|日內瓦|🇨🇭)/i },
-    { name: "🇵🇱 PL", filter: /([\[]PL[\]]|^PL$|Poland|Polish|\bPL\b|波兰|波蘭|华沙|華沙|🇵🇱)/i },
-    { name: "🇮🇳 IN", filter: /([\[]IN[\]]|^IN$|India|Indian|\bIN\b|印度|🇮🇳)/i },
-    { name: "🇵🇭 PH", filter: /([\[]PH[\]]|^PH$|Philippines|Filipino|\bPH\b|菲律宾|菲律賓|马尼拉|馬尼拉|🇵🇭)/i },
-    { name: "🇻🇳 VN", filter: /([\[]VN[\]]|^VN$|Vietnam|Vietnamese|\bVN\b|越南|河内|河內|胡志明|🇻🇳)/i },
-    { name: "🇲🇾 MY", filter: /([\[]MY[\]]|^MY$|Malaysia|Malaysian|\bMY\b|马来西亚|馬來西亞|吉隆坡|🇲🇾)/i }
   ];
   var AUTO_ICON = "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png";
 
@@ -72,7 +52,7 @@ function main(config) {
         icon: AUTO_ICON,
         proxies: matched,
         url: "https://www.gstatic.com/generate_204",
-        interval: 7200,
+        interval: 10800,
         tolerance: 50,
         "empty-fallback": "REJECT"
       };
@@ -92,7 +72,7 @@ function main(config) {
     byName[name] = g;
   }
 
-  // ---- 2. Manual / Meta / EUR 组 ----
+  // ---- 2. Manual / Meta 组 ----
   var usAuto = byName["🇺🇸 US-Auto"];
   if (usAuto) {
     upsertGroupLater("🇺🇸 US-Manual", "select", usAuto.proxies.slice(),
@@ -100,14 +80,8 @@ function main(config) {
     upsertGroupLater("🇺🇸 US-Meta", "select", usAuto.proxies.slice(),
       "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/United_States.png");
   }
-  var eurMembers = ["🇬🇧 UK-Auto", "🇩🇪 DE-Auto", "🇫🇷 FR-Auto"]
-    .filter(function (n) { return byName[n]; });
-  if (eurMembers.length) {
-    upsertGroupLater("🗺️ EUR-Manual", "select", eurMembers,
-      "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Europe_Map.png");
-  }
 
-  // ---- 3. APNs-Fallback / Global-Fallback ----
+  // ---- 3. Global-Fallback ----
   function upsertGroup(name, type, proxies, url, interval) {
     if (byName[name]) { byName[name].proxies = proxies; return; }
     var g = { name: name, type: type, proxies: proxies, url: url, interval: interval };
@@ -116,18 +90,16 @@ function main(config) {
   }
   var hasAutos = existingAutos.length > 0;
   if (hasAutos) {
-    upsertGroup("APNs-Fallback", "fallback", existingAutos.slice(),
-      "https://captive.apple.com/hotspot-detect.html", 900);
     upsertGroup("🌍 Global-Fallback", "fallback", existingAutos.slice(),
-      "https://www.gstatic.com/generate_204", 43200);
+      "https://www.gstatic.com/generate_204", 10800);
     // Apple Push: inline region autos directly (Hako drops nested fallback refs)
     var applePush = byName["Apple Push"];
     if (applePush) applePush.proxies = ["Apple"].concat(existingAutos, ["DIRECT"]);
   }
 
   // ---- 3. 选项注入（幂等） ----
-  var DYNAMIC = ["🌍 Global-Fallback", "APNs-Fallback",
-    "🇺🇸 US-Manual", "🇺🇸 US-Meta", "🗺️ EUR-Manual"].concat(
+  var DYNAMIC = ["🌍 Global-Fallback",
+    "🇺🇸 US-Manual", "🇺🇸 US-Meta"].concat(
     regionGroups.map(function (r) { return r.name + "-Auto"; })
   );
   function stripDynamic(list) {
@@ -163,9 +135,9 @@ function main(config) {
 
   // 每组精选地区（只注入存在的组；不在表的用 DEFAULT）
   var DEFAULT_REGIONS = ["🇺🇸 US-Auto", "🇸🇬 SG-Auto", "🇭🇰 HK-Auto",
-    "🇯🇵 JP-Auto", "🇹🇼 TW-Auto", "🗺️ EUR-Manual"];
+    "🇯🇵 JP-Auto", "🇰🇷 KR-Auto"];
   var AI_REGIONS = ["🇺🇸 US-Auto", "🇺🇸 US-Manual", "🇸🇬 SG-Auto",
-    "🇭🇰 HK-Auto", "🇯🇵 JP-Auto", "🇹🇼 TW-Auto", "🗺️ EUR-Manual"];
+    "🇭🇰 HK-Auto", "🇯🇵 JP-Auto", "🇰🇷 KR-Auto"];
   var CURATED = {
     "Apple": ["🇺🇸 US-Auto", "🇺🇸 US-Manual"],
     "X": ["🇺🇸 US-Auto", "🇺🇸 US-Manual"],
@@ -179,12 +151,12 @@ function main(config) {
     "Outlook": []
   };
 
-  // PROXY-Gate: [🖥️ All-Nodes, 🌍 Auto, (Global-Fallback, EUR, US/SG/HK/JP/TW...), DIRECT]
+  // PROXY-Gate: [🖥️ All-Nodes, (Global-Fallback, US/SG/HK/JP/KR), DIRECT]
   if (hasAutos) {
-    injectAfter("PROXY-Gate", "🌍 Auto",
+    injectAfter("PROXY-Gate", "🖥️ All-Nodes",
       ["🌍 Global-Fallback"].concat(pick(DEFAULT_REGIONS)));
   }
-  // 服务组: [🖥️ All-Nodes, 🌍 Auto, (Global-Fallback, 精选地区...), PROXY-Gate, DIRECT]
+  // 服务组: [🖥️ All-Nodes, (Global-Fallback, 精选地区...), PROXY-Gate, DIRECT]
   // Apple Push 为静态 fallback，脚本不注入
   var serviceNames = ["YouTube", "Netflix", "Disney+", "Emby", "Spotify",
     "TikTok", "Twitch", "GPT", "Gemini", "Claude", "Grok", "Microsoft",
@@ -194,7 +166,7 @@ function main(config) {
     if (!hasAutos) return;
     var list = Object.prototype.hasOwnProperty.call(CURATED, n)
       ? CURATED[n] : DEFAULT_REGIONS;
-    injectAfter(n, "🌍 Auto",
+    injectAfter(n, "🖥️ All-Nodes",
       ["🌍 Global-Fallback"].concat(pick(list)));
   });
 
