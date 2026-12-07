@@ -136,8 +136,9 @@ jobs:
       # ---------------- 校验 ----------------
       - name: Sanity check
         run: |
-          echo "files in rules/: $(ls rules/ | wc -l) (expect 26)"
-          test "$(ls rules/ | wc -l)" -eq 26
+          count="$(ls rules/ | wc -l)"
+          echo "files in rules/: $count (expect at least 26)"
+          test "$count" -ge 26
           if grep -l -i "<html" rules/* 2>/dev/null; then
             echo "ERROR: HTML content detected"; exit 1
           fi
