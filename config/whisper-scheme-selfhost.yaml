@@ -87,7 +87,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Final.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - DIRECT
 - name: tailnet
   type: select
@@ -107,19 +106,11 @@ proxy-groups:
   type: select
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Server.png
   include-all-proxies: true
-- name: 🌍 Auto
-  type: url-test
-  icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
-  include-all-proxies: true
-  url: https://www.gstatic.com/generate_204
-  interval: 900
-  tolerance: 50
 - name: YouTube
   type: select
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/YouTube.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Netflix
@@ -127,7 +118,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Netflix.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Disney+
@@ -135,7 +125,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Disney+.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Emby
@@ -143,7 +132,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Spotify
@@ -151,7 +139,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Spotify.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: TikTok
@@ -159,7 +146,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/TikTok.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Twitch
@@ -167,7 +153,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Twitch.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: GPT
@@ -175,7 +160,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/ChatGPT.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Gemini
@@ -183,7 +167,6 @@ proxy-groups:
   icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/google-gemini.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Claude
@@ -191,7 +174,6 @@ proxy-groups:
   icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/anthropic.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Grok
@@ -199,7 +181,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Grok.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Microsoft
@@ -207,7 +188,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: OneDrive
@@ -215,7 +195,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Outlook
@@ -223,7 +202,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/Outlook.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Google
@@ -231,7 +209,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/Google.PNG
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Apple
@@ -239,7 +216,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_2.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: iCloud
@@ -247,7 +223,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/iCloud.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Amazon
@@ -255,7 +230,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Amazon.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Meta
@@ -263,7 +237,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/kiki-rgb-00/kiki/refs/heads/main/Ti/Meta.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: X
@@ -271,7 +244,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/X.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Telegram
@@ -279,7 +251,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Telegram.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Github
@@ -287,7 +258,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/GitHub.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 - name: Speedtest
@@ -295,7 +265,6 @@ proxy-groups:
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Speedtest.png
   proxies:
   - 🖥️ All-Nodes
-  - 🌍 Auto
   - PROXY-Gate
   - DIRECT
 rules:
