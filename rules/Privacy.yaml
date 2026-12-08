@@ -1,13 +1,13 @@
 # NAME: Privacy
 # AUTHOR: Sileec/ClashForD (self-aggregated)
-# UPDATED: 2026-12-04 10:35:36
+# UPDATED: 2026-12-08 05:14:07
 # SOURCES: BanEasyPrivacy.list, reject-drop.conf, reject-no-drop.conf
 # DOMAIN: 11
 # DOMAIN-KEYWORD: 2
-# DOMAIN-SUFFIX: 40383
+# DOMAIN-SUFFIX: 40389
 # DOMAIN-WILDCARD: 8
 # IP-CIDR: 9
-# TOTAL: 40413
+# TOTAL: 40419
 payload:
   - DOMAIN-KEYWORD,-p2p-v2.pull.yximgs.com
   - DOMAIN-KEYWORD,-p2p.pull.yximgs.com
