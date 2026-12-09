@@ -441,7 +441,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]US[\]]|^US$|USA|United[ _-]?States|\bUS\b|美国|美國|🇺🇸)'
   url: https://www.gstatic.com/generate_204
-  interval: 1800
+  interval: 10800
   expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
@@ -451,7 +451,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]SG[\]]|^SG$|Singapore|\bSG\b|新加坡|狮城|🇸🇬)'
   url: https://www.gstatic.com/generate_204
-  interval: 1800
+  interval: 10800
   expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
@@ -461,7 +461,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]HK[\]]|^HK$|Hong[ _-]?Kong|\bHK\b|香港|🇭🇰)'
   url: https://www.gstatic.com/generate_204
-  interval: 1800
+  interval: 10800
   expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
@@ -471,7 +471,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]JP[\]]|^JP$|Japan|\bJP\b|日本|东京|大阪|🇯🇵)'
   url: https://www.gstatic.com/generate_204
-  interval: 1800
+  interval: 10800
   expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
@@ -481,7 +481,7 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]KR[\]]|^KR$|Korea|South[ _-]?Korea|\bKR\b|韩国|韓國|首尔|首爾|🇰🇷)'
   url: https://www.gstatic.com/generate_204
-  interval: 1800
+  interval: 10800
   expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
@@ -506,7 +506,7 @@ proxy-groups:
   - 🇯🇵 JP-Auto
   - 🇰🇷 KR-Auto
   url: https://www.gstatic.com/generate_204
-  interval: 1800
+  interval: 10800
   expected-status: 204
 
 rules:

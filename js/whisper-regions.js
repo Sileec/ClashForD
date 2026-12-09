@@ -52,7 +52,7 @@ function main(config) {
         icon: AUTO_ICON,
         proxies: matched,
         url: "https://www.gstatic.com/generate_204",
-        interval: 1800,
+        interval: 10800,
         tolerance: 50,
         "expected-status": "204",
         "empty-fallback": "REJECT"
@@ -92,7 +92,7 @@ function main(config) {
   var hasAutos = existingAutos.length > 0;
   if (hasAutos) {
     upsertGroup("🌍 Global-Fallback", "fallback", existingAutos.slice(),
-      "https://www.gstatic.com/generate_204", 1800);
+      "https://www.gstatic.com/generate_204", 10800);
     byName["🌍 Global-Fallback"]["expected-status"] = "204";
     // Apple Push: inline region autos directly (Hako drops nested fallback refs)
     var applePush = byName["Apple Push"];
