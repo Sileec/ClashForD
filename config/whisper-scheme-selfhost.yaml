@@ -5,7 +5,6 @@ unified-delay: true
 tcp-concurrent: true
 tun:
   enable: true
-  stack: gvisor
   auto-route: true
   auto-detect-interface: true
   strict-route: true
@@ -14,9 +13,10 @@ tun:
   - 10.7.0.1
   dns-hijack:
   - any:53
+  - tcp://any:53
 dns:
   enable: true
-  respect-rules: true
+  respect-rules: false
   ipv6: true
   prefer-h3: false
   enhanced-mode: fake-ip
@@ -26,8 +26,10 @@ dns:
   - 119.29.29.29
   - 2400:3200::1
   nameserver:
-  - https://dns.cloudflare.com/dns-query
-  - https://dns.google/dns-query
+  - https://1.1.1.1/dns-query#PROXY-Gate
+  - https://1.0.0.1/dns-query#PROXY-Gate
+  - https://8.8.8.8/dns-query#PROXY-Gate
+  - https://8.8.4.4/dns-query#PROXY-Gate
   proxy-server-nameserver:
   - https://dns.alidns.com/dns-query
   - https://doh.pub/dns-query
@@ -35,36 +37,25 @@ dns:
   - https://dns.alidns.com/dns-query
   - https://doh.pub/dns-query
   nameserver-policy:
-    dns.cloudflare.com:
-    - 1.1.1.1
-    - 1.0.0.1
-    dns.google:
-    - 8.8.8.8
-    - 8.8.4.4
     dns.alidns.com:
     - 223.5.5.5
     - 223.6.6.6
     doh.pub:
     - 1.12.12.12
     - 120.53.53.53
-    geosite:cn:
+    rule-set:ChinaMax_Domain:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
-  fallback:
-  - https://anycast.uncensoreddns.org/dns-query
-  fallback-filter:
-    geoip: true
-    geoip-code: CN
-    ipcidr:
-    - 240.0.0.0/4
-    - 127.0.0.0/8
-    - 0.0.0.0/32
+    +.cn:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
   fake-ip-filter-mode: rule
   fake-ip-filter:
     - DOMAIN,whoami.akamai.net,fake-ip
     - DOMAIN,whatismyip.akamai.com,fake-ip
     - DOMAIN-SUFFIX,browserleaks.com,fake-ip
-    - GEOSITE,cn,real-ip
+    - RULE-SET,ChinaMax_Domain,real-ip
+    - DOMAIN-SUFFIX,cn,real-ip
     - DOMAIN-WILDCARD,*.lan,real-ip
     - DOMAIN-WILDCARD,*.local,real-ip
     - DOMAIN,localhost,real-ip
@@ -81,6 +72,19 @@ dns:
 profile:
   store-selected: true
   store-fake-ip: true
+proxies:
+- name: Tailscale-Air
+  type: tailscale
+  hostname: clash-air
+  accept-routes: true
+  udp: true
+  state-dir: tailscale-air
+- name: Tailscale-iPhone
+  type: tailscale
+  hostname: clash-iphone
+  accept-routes: true
+  udp: true
+  state-dir: tailscale-iphone
 proxy-groups:
 - name: PROXY-Gate
   type: select
@@ -105,7 +109,7 @@ proxy-groups:
 - name: 🖥️ All-Nodes
   type: select
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Server.png
-  include-all-proxies: true
+  include-all: true
 - name: YouTube
   type: select
   icon: https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/YouTube.png
@@ -311,11 +315,13 @@ rules:
 - DOMAIN,statsig.anthropic.com,Claude
 - RULE-SET,AdvertisingLite,REJECT
 - RULE-SET,AdvertisingLite_Domain,REJECT
+- RULE-SET,AdvertisingLite_IP,REJECT,no-resolve
 - RULE-SET,Privacy,REJECT
 - RULE-SET,Privacy_Domain,REJECT
+- RULE-SET,Privacy_IP,REJECT,no-resolve
 - RULE-SET,ACL4SSR_BanAD,REJECT
 - RULE-SET,ACL4SSR_BanProgramAD,REJECT
-- RULE-SET,ACL4SSR_BanProgramAD_iP,REJECT
+- RULE-SET,ACL4SSR_BanProgramAD_iP,REJECT,no-resolve
 - DOMAIN-SUFFIX,aicoin.com,PROXY-Gate
 - DOMAIN-SUFFIX,coinbase.com,PROXY-Gate
 - DOMAIN-SUFFIX,kraken.com,PROXY-Gate
@@ -329,7 +335,7 @@ rules:
 - DOMAIN-SUFFIX,ledger.com,PROXY-Gate
 - RULE-SET,YouTube_Domain,YouTube
 - RULE-SET,Netflix_Domain,Netflix
-- RULE-SET,Netflix_IP,Netflix
+- RULE-SET,Netflix_IP,Netflix,no-resolve
 - DOMAIN-SUFFIX,disneyplus.com,Disney+
 - DOMAIN-SUFFIX,disney-plus.net,Disney+
 - DOMAIN-SUFFIX,dssott.com,Disney+
@@ -393,7 +399,7 @@ rules:
 - DOMAIN-SUFFIX,x.ai,Grok
 - DOMAIN-KEYWORD,grok,Grok
 - RULE-SET,Copilot_Domain,Microsoft
-- RULE-SET,Copilot_IP,Microsoft
+- RULE-SET,Copilot_IP,Microsoft,no-resolve
 - RULE-SET,Github,Github
 - RULE-SET,Microsoft,Microsoft
 - DOMAIN-SUFFIX,1drv.com,OneDrive
@@ -443,6 +449,7 @@ rules:
 - RULE-SET,iCloud,iCloud
 - RULE-SET,Apple,Apple
 - RULE-SET,Apple_Domain,Apple
+- RULE-SET,Apple_IP,Apple,no-resolve
 - RULE-SET,Amazon_Domain,Amazon
 - RULE-SET,Google_Domain,Google
 - DOMAIN-SUFFIX,whatsapp.com,Meta
@@ -515,7 +522,7 @@ rules:
 - DOMAIN-SUFFIX,browserleaks.com,PROXY-Gate
 - RULE-SET,ChinaMax,DIRECT
 - RULE-SET,ChinaMax_Domain,DIRECT
-- RULE-SET,ChinaMax_IP,DIRECT
+- RULE-SET,ChinaMax_IP,DIRECT,no-resolve
 - GEOIP,CN,DIRECT,no-resolve
 - MATCH,PROXY-Gate
 rule-providers:
@@ -537,6 +544,12 @@ rule-providers:
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Apple_Domain.mrs
+  Apple_IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Apple_IP.mrs
   iCloud:
     type: http
     behavior: domain
@@ -555,6 +568,12 @@ rule-providers:
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/AdvertisingLite_Domain.mrs
+  AdvertisingLite_IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/AdvertisingLite_IP.mrs
   Privacy:
     type: http
     behavior: classical
@@ -567,6 +586,12 @@ rule-providers:
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Privacy_Domain.mrs
+  Privacy_IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Privacy_IP.mrs
   ACL4SSR_BanAD:
     type: http
     behavior: domain

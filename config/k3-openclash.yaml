@@ -19,6 +19,7 @@
 #   Thriple.yaml 保留在原处，随时可切回。
 mode: rule
 log-level: info
+find-process-mode: off
 ipv6: false
 unified-delay: true
 tcp-concurrent: true
@@ -69,8 +70,10 @@ dns:
   - 119.29.29.29
   - 2400:3200::1
   nameserver:
-  - https://dns.cloudflare.com/dns-query
-  - https://dns.google/dns-query
+  - https://1.1.1.1/dns-query#PROXY-Gate
+  - https://1.0.0.1/dns-query#PROXY-Gate
+  - https://8.8.8.8/dns-query#PROXY-Gate
+  - https://8.8.4.4/dns-query#PROXY-Gate
   proxy-server-nameserver-policy:
   proxy-server-nameserver:
   - https://dns.alidns.com/dns-query
@@ -79,15 +82,6 @@ dns:
   - https://dns.alidns.com/dns-query
   - https://doh.pub/dns-query
   nameserver-policy:
-    dns.cloudflare.com:
-    - 1.1.1.1
-    - 1.0.0.1
-    dns.google:
-    - 8.8.8.8
-    - 8.8.4.4
-    dns.quad9.net:
-    - 9.9.9.9
-    - 149.112.112.112
     dns.alidns.com:
     - 223.5.5.5
     - 223.6.6.6
@@ -97,16 +91,6 @@ dns:
     geosite:cn:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
-  fallback:
-  - tls://1.1.1.1
-  - tls://8.8.8.8
-  fallback-filter:
-    geoip: true
-    geoip-code: CN
-    ipcidr:
-    - 240.0.0.0/4
-    - 127.0.0.0/8
-    - 0.0.0.0/32
   fake-ip-filter:
   - geosite:cn
   - "*.lan"
@@ -457,7 +441,8 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]US[\]]|^US$|USA|United[ _-]?States|\bUS\b|美国|美國|🇺🇸)'
   url: https://www.gstatic.com/generate_204
-  interval: 10800
+  interval: 1800
+  expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇸🇬 SG-Auto
@@ -466,7 +451,8 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]SG[\]]|^SG$|Singapore|\bSG\b|新加坡|狮城|🇸🇬)'
   url: https://www.gstatic.com/generate_204
-  interval: 10800
+  interval: 1800
+  expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇭🇰 HK-Auto
@@ -475,7 +461,8 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]HK[\]]|^HK$|Hong[ _-]?Kong|\bHK\b|香港|🇭🇰)'
   url: https://www.gstatic.com/generate_204
-  interval: 10800
+  interval: 1800
+  expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇯🇵 JP-Auto
@@ -484,7 +471,8 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]JP[\]]|^JP$|Japan|\bJP\b|日本|东京|大阪|🇯🇵)'
   url: https://www.gstatic.com/generate_204
-  interval: 10800
+  interval: 1800
+  expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇰🇷 KR-Auto
@@ -493,7 +481,8 @@ proxy-groups:
   include-all: true
   filter: '(?i)([\[]KR[\]]|^KR$|Korea|South[ _-]?Korea|\bKR\b|韩国|韓國|首尔|首爾|🇰🇷)'
   url: https://www.gstatic.com/generate_204
-  interval: 10800
+  interval: 1800
+  expected-status: 204
   tolerance: 50
   empty-fallback: REJECT
 - name: 🇺🇸 US-Manual
@@ -517,7 +506,8 @@ proxy-groups:
   - 🇯🇵 JP-Auto
   - 🇰🇷 KR-Auto
   url: https://www.gstatic.com/generate_204
-  interval: 10800
+  interval: 1800
+  expected-status: 204
 
 rules:
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
@@ -562,11 +552,13 @@ rules:
 - DOMAIN,statsig.anthropic.com,Claude
 - RULE-SET,AdvertisingLite,REJECT
 - RULE-SET,AdvertisingLite_Domain,REJECT
+- RULE-SET,AdvertisingLite_IP,REJECT,no-resolve
 - RULE-SET,Privacy,REJECT
 - RULE-SET,Privacy_Domain,REJECT
+- RULE-SET,Privacy_IP,REJECT,no-resolve
 - RULE-SET,ACL4SSR_BanAD,REJECT
 - RULE-SET,ACL4SSR_BanProgramAD,REJECT
-- RULE-SET,ACL4SSR_BanProgramAD_iP,REJECT
+- RULE-SET,ACL4SSR_BanProgramAD_iP,REJECT,no-resolve
 - DOMAIN-SUFFIX,aicoin.com,PROXY-Gate
 - DOMAIN-SUFFIX,coinbase.com,PROXY-Gate
 - DOMAIN-SUFFIX,kraken.com,PROXY-Gate
@@ -580,7 +572,7 @@ rules:
 - DOMAIN-SUFFIX,ledger.com,PROXY-Gate
 - RULE-SET,YouTube_Domain,YouTube
 - RULE-SET,Netflix_Domain,Netflix
-- RULE-SET,Netflix_IP,Netflix
+- RULE-SET,Netflix_IP,Netflix,no-resolve
 - DOMAIN-SUFFIX,disneyplus.com,Disney+
 - DOMAIN-SUFFIX,disney-plus.net,Disney+
 - DOMAIN-SUFFIX,dssott.com,Disney+
@@ -644,7 +636,7 @@ rules:
 - DOMAIN-SUFFIX,x.ai,Grok
 - DOMAIN-KEYWORD,grok,Grok
 - RULE-SET,Copilot_Domain,Microsoft
-- RULE-SET,Copilot_IP,Microsoft
+- RULE-SET,Copilot_IP,Microsoft,no-resolve
 - RULE-SET,Github,Github
 - RULE-SET,Microsoft,Microsoft
 - DOMAIN-SUFFIX,1drv.com,OneDrive
@@ -694,6 +686,7 @@ rules:
 - RULE-SET,iCloud,iCloud
 - RULE-SET,Apple,Apple
 - RULE-SET,Apple_Domain,Apple
+- RULE-SET,Apple_IP,Apple,no-resolve
 - RULE-SET,Amazon_Domain,Amazon
 - RULE-SET,Google_Domain,Google
 - DOMAIN-SUFFIX,whatsapp.com,Meta
@@ -766,7 +759,7 @@ rules:
 - DOMAIN-SUFFIX,browserleaks.com,PROXY-Gate
 - RULE-SET,ChinaMax,DIRECT
 - RULE-SET,ChinaMax_Domain,DIRECT
-- RULE-SET,ChinaMax_IP,DIRECT
+- RULE-SET,ChinaMax_IP,DIRECT,no-resolve
 - GEOIP,CN,DIRECT,no-resolve
 - MATCH,PROXY-Gate
 rule-providers:
@@ -788,6 +781,12 @@ rule-providers:
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Apple_Domain.mrs
+  Apple_IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Apple_IP.mrs
   iCloud:
     type: http
     behavior: domain
@@ -806,6 +805,12 @@ rule-providers:
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/AdvertisingLite_Domain.mrs
+  AdvertisingLite_IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/AdvertisingLite_IP.mrs
   Privacy:
     type: http
     behavior: classical
@@ -818,6 +823,12 @@ rule-providers:
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Privacy_Domain.mrs
+  Privacy_IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Privacy_IP.mrs
   ACL4SSR_BanAD:
     type: http
     behavior: domain

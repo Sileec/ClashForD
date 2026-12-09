@@ -52,8 +52,9 @@ function main(config) {
         icon: AUTO_ICON,
         proxies: matched,
         url: "https://www.gstatic.com/generate_204",
-        interval: 10800,
+        interval: 1800,
         tolerance: 50,
+        "expected-status": "204",
         "empty-fallback": "REJECT"
       };
       groups.push(g);
@@ -91,7 +92,8 @@ function main(config) {
   var hasAutos = existingAutos.length > 0;
   if (hasAutos) {
     upsertGroup("🌍 Global-Fallback", "fallback", existingAutos.slice(),
-      "https://www.gstatic.com/generate_204", 10800);
+      "https://www.gstatic.com/generate_204", 1800);
+    byName["🌍 Global-Fallback"]["expected-status"] = "204";
     // Apple Push: inline region autos directly (Hako drops nested fallback refs)
     var applePush = byName["Apple Push"];
     if (applePush) applePush.proxies = ["Apple"].concat(existingAutos, ["DIRECT"]);
@@ -111,17 +113,6 @@ function main(config) {
     var list = stripDynamic(g.proxies.filter(function (x) { return typeof x === "string"; }));
     var idx = list.indexOf(after);
     var at = idx === -1 ? list.length : idx + 1;
-    items.forEach(function (it, i) {
-      if (list.indexOf(it) === -1) list.splice(at + i, 0, it);
-    });
-    g.proxies = list;
-  }
-  function injectBefore(groupName, before, items) {
-    var g = byName[groupName];
-    if (!g || !Array.isArray(g.proxies) || !items.length) return;
-    var list = stripDynamic(g.proxies.filter(function (x) { return typeof x === "string"; }));
-    var idx = list.indexOf(before);
-    var at = idx === -1 ? 0 : idx;
     items.forEach(function (it, i) {
       if (list.indexOf(it) === -1) list.splice(at + i, 0, it);
     });
