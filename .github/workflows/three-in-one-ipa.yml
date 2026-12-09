@@ -119,16 +119,16 @@ jobs:
           echo "APP=$APP"
           mkdir -p Payload
           cp -R "$APP" Payload/
-          zip -qry ThreeInOne-unsigned.ipa Payload
-          ls -lh ThreeInOne-unsigned.ipa
-          shasum -a 256 ThreeInOne-unsigned.ipa | tee ThreeInOne-unsigned.ipa.sha256
+          zip -qry Three.ipa Payload
+          ls -lh Three.ipa
+          shasum -a 256 Three.ipa | tee Three.ipa.sha256
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ThreeInOne-unsigned-ipa
+          name: Three-ipa
           path: |
-            three-in-one-ipa/ThreeInOne/ThreeInOne-unsigned.ipa
-            three-in-one-ipa/ThreeInOne/ThreeInOne-unsigned.ipa.sha256
+            three-in-one-ipa/ThreeInOne/Three.ipa
+            three-in-one-ipa/ThreeInOne/Three.ipa.sha256
           if-no-files-found: error
       - name: Publish release asset
         env:
@@ -136,6 +136,6 @@ jobs:
         working-directory: three-in-one-ipa/ThreeInOne
         run: |
           TAG="three-in-one-ipa-${{ github.run_number }}"
-          gh release create "$TAG" ThreeInOne-unsigned.ipa ThreeInOne-unsigned.ipa.sha256 \
-            --title "ThreeInOne unsigned IPA (run ${{ github.run_number }})" \
+          gh release create "$TAG" Three.ipa Three.ipa.sha256 \
+            --title "Three unsigned IPA (run ${{ github.run_number }})" \
             --notes "Unsigned IPA: paint-smear + SolidCraft 3D + CADCraft 2D. Sign with LCsigner/AltStore before installing."
