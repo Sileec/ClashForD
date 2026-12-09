@@ -29,7 +29,21 @@ final class RootTabBarController: UITabBarController, UIDocumentPickerDelegate {
         route(url: url)
     }
 
-    private func route(url: URL) {
+    /// Entry point for files handed over by other apps ("Open in" / share).
+    func openExternal(url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(url.lastPathComponent)
+        try? FileManager.default.removeItem(at: tmp)
+        do {
+            try FileManager.default.copyItem(at: url, to: tmp)
+            route(url: tmp)
+        } catch {
+            route(url: url)
+        }
+    }
+
+    func route(url: URL) {
         let ext = url.pathExtension.lowercased()
         switch ext {
         case "step", "stp", "iges", "igs", "stl", "3mf", "obj", "sc":

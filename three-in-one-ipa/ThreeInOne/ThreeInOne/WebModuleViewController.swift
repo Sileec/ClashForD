@@ -60,11 +60,27 @@ final class WebModuleViewController: UIViewController, WKScriptMessageHandler, W
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        // Allow local file pages to load sibling WASM/JS assets.
-        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
-        config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
+        // Serve bundle assets over a custom scheme: file:// pages cannot
+        // fetch() sibling WASM or import ES modules in WKWebView (opaque
+        // origin), which left the CAD tabs stuck on their loading screen.
+        config.setURLSchemeHandler(AssetSchemeHandler(), forURLScheme: AssetSchemeHandler.scheme)
         config.userContentController.add(self, name: "savePhoto")
         config.userContentController.add(self, name: "openFilePicker")
+        // Surface JS errors on screen so a stuck module is diagnosable.
+        let errorScript = WKUserScript(source: """
+        (function(){
+          function show(msg){
+            var d=document.getElementById('threeinone-error');
+            if(!d){d=document.createElement('div');d.id='threeinone-error';
+              d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:rgba(180,0,0,.92);color:#fff;font:12px monospace;padding:8px;white-space:pre-wrap;word-break:break-all';
+              (document.body||document.documentElement).appendChild(d);}
+            d.textContent+=msg+'\\n';
+          }
+          window.addEventListener('error',function(e){show('Error: '+(e.message||e.type)+' @ '+(e.filename||'')+':'+(e.lineno||''));});
+          window.addEventListener('unhandledrejection',function(e){show('Rejected: '+((e.reason&&e.reason.message)||e.reason));});
+        })();
+        """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        config.userContentController.addUserScript(errorScript)
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
@@ -94,7 +110,8 @@ final class WebModuleViewController: UIViewController, WKScriptMessageHandler, W
             showMissing()
             return
         }
-        webView.loadFileURL(index, allowingReadAccessTo: dir)
+        let url = URL(string: "\(AssetSchemeHandler.scheme)://app/\(module.folder)/index.html")!
+        webView.load(URLRequest(url: url))
     }
 
     private func showMissing() {
@@ -185,4 +202,64 @@ final class WebModuleViewController: UIViewController, WKScriptMessageHandler, W
         present(alert, animated: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { alert.dismiss(animated: true) }
     }
+}
+
+/// Serves the bundled WebAssets directory over a custom URL scheme so that
+/// ES-module imports and fetch() of WASM files work with a real origin and
+/// correct MIME types (file:// gives an opaque origin and blocks both).
+final class AssetSchemeHandler: NSObject, WKURLSchemeHandler {
+    static let scheme = "threeinone"
+
+    private var root: URL? {
+        Bundle.main.url(forResource: "WebAssets", withExtension: nil)
+    }
+
+    private static let mimeTypes: [String: String] = [
+        "html": "text/html", "htm": "text/html",
+        "js": "text/javascript", "mjs": "text/javascript",
+        "css": "text/css",
+        "wasm": "application/wasm",
+        "json": "application/json", "webmanifest": "application/manifest+json",
+        "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
+        "gif": "image/gif", "svg": "image/svg+xml", "webp": "image/webp",
+        "ico": "image/x-icon",
+        "gz": "application/gzip",
+        "txt": "text/plain", "md": "text/plain",
+        "woff": "font/woff", "woff2": "font/woff2", "ttf": "font/ttf", "otf": "font/otf",
+    ]
+
+    func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
+        guard let url = urlSchemeTask.request.url, let root else {
+            urlSchemeTask.didFailWithError(NSError(domain: "AssetSchemeHandler", code: 404))
+            return
+        }
+        var path = url.path.removingPercentEncoding ?? url.path
+        if path.hasPrefix("/") { path.removeFirst() }
+        if path.isEmpty || path.hasSuffix("/") { path += "index.html" }
+        let fileURL = root.appendingPathComponent(path).standardizedFileURL
+        guard fileURL.path.hasPrefix(root.standardizedFileURL.path),
+              let handle = try? FileHandle(forReadingFrom: fileURL) else {
+            urlSchemeTask.didFailWithError(NSError(domain: "AssetSchemeHandler", code: 404))
+            return
+        }
+        let size = (try? handle.seekToEnd()) ?? 0
+        try? handle.seek(toOffset: 0)
+        let ext = fileURL.pathExtension.lowercased()
+        let mime = Self.mimeTypes[ext] ?? "application/octet-stream"
+        let response = URLResponse(url: url, mimeType: mime, expectedContentLength: Int(size), textEncodingName: nil)
+        urlSchemeTask.didReceive(response)
+        // Stream in chunks so a 217 MB WASM does not spike memory.
+        let chunkSize = 1 << 20
+        while true {
+            let chunk: Data
+            do { chunk = try handle.read(upToCount: chunkSize) ?? Data() }
+            catch { urlSchemeTask.didFailWithError(error); try? handle.close(); return }
+            if chunk.isEmpty { break }
+            urlSchemeTask.didReceive(chunk)
+        }
+        try? handle.close()
+        urlSchemeTask.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
 }
