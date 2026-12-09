@@ -1,0 +1,140 @@
+name: three-in-one-ipa
+
+on:
+  push:
+    branches: [three-in-one-ipa]
+    paths:
+      - "three-in-one-ipa/**"
+      - ".github/workflows/three-in-one-ipa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-solidcraft-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SolidCraft fork
+        uses: actions/checkout@v4
+        with:
+          repository: astimegoesbyus/Fork-solidcraft
+          path: solidcraft
+      - name: Install Rust wasm target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install trunk (prebuilt)
+        run: |
+          curl -sL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf - -C /usr/local/bin
+          trunk --version
+      - name: Build SolidCraft web
+        working-directory: solidcraft/apps/solidcraft-web
+        env:
+          CARGO_BUILD_JOBS: "2"
+        run: trunk build --release
+      - name: Upload SolidCraft web assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: solidcraft-web
+          path: solidcraft/dist/web
+          if-no-files-found: error
+
+  build-cadcraft-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout CADCraft upstream
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/cadcraft
+          path: cadcraft
+      - name: Install Rust wasm target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install trunk (prebuilt)
+        run: |
+          curl -sL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf - -C /usr/local/bin
+          trunk --version
+      - name: Build CADCraft web
+        working-directory: cadcraft/apps/cadcraft-web
+        env:
+          CARGO_BUILD_JOBS: "2"
+        run: trunk build --release
+      - name: Locate dist
+        id: dist
+        run: |
+          if [ -d cadcraft/dist/web ]; then echo "path=cadcraft/dist/web" >> "$GITHUB_OUTPUT";
+          elif [ -d cadcraft/apps/cadcraft-web/dist ]; then echo "path=cadcraft/apps/cadcraft-web/dist" >> "$GITHUB_OUTPUT";
+          else find cadcraft -maxdepth 4 -name index.html | head; exit 1; fi
+      - name: Upload CADCraft web assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadcraft-web
+          path: ${{ steps.dist.outputs.path }}
+          if-no-files-found: error
+
+  build-ipa:
+    needs: [build-solidcraft-web, build-cadcraft-web]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download SolidCraft assets
+        uses: actions/download-artifact@v4
+        with:
+          name: solidcraft-web
+          path: three-in-one-ipa/ThreeInOne/ThreeInOne/WebAssets/solidcraft
+      - name: Download CADCraft assets
+        uses: actions/download-artifact@v4
+        with:
+          name: cadcraft-web
+          path: three-in-one-ipa/ThreeInOne/ThreeInOne/WebAssets/cadcraft
+      - name: Decode binary assets and fetch Tesseract
+        working-directory: three-in-one-ipa/ThreeInOne/ThreeInOne
+        run: |
+          cat WebAssets/paint/pkg/paint_smear_bg.wasm.b64.* | base64 -d -o WebAssets/paint/pkg/paint_smear_bg.wasm
+          base64 -d -i AppIcon.png.b64 -o AppIcon.png
+          mkdir -p WebAssets/paint/tesseract/lang
+          cd WebAssets/paint/tesseract
+          curl -sL -o tesseract.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js
+          curl -sL -o worker.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js
+          curl -sL -o tesseract-core-simd.wasm.js https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm.js
+          curl -sL -o tesseract-core-simd.wasm https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm
+          curl -sL -o lang/eng.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz
+          curl -sL -o lang/chi_sim.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_sim@1.0.0/4.0.0_best_int/chi_sim.traineddata.gz
+          find ../.. -name "*.b64" -delete
+          du -sh ../../WebAssets/*
+      - name: Build unsigned app
+        working-directory: three-in-one-ipa/ThreeInOne
+        run: |
+          xcodebuild -project ThreeInOne.xcodeproj -scheme ThreeInOne -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package IPA
+        working-directory: three-in-one-ipa/ThreeInOne
+        run: |
+          APP=$(find build -name "ThreeInOne.app" -maxdepth 6 | head -1)
+          echo "APP=$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry ThreeInOne-unsigned.ipa Payload
+          ls -lh ThreeInOne-unsigned.ipa
+          shasum -a 256 ThreeInOne-unsigned.ipa | tee ThreeInOne-unsigned.ipa.sha256
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThreeInOne-unsigned-ipa
+          path: |
+            three-in-one-ipa/ThreeInOne/ThreeInOne-unsigned.ipa
+            three-in-one-ipa/ThreeInOne/ThreeInOne-unsigned.ipa.sha256
+          if-no-files-found: error
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: three-in-one-ipa/ThreeInOne
+        run: |
+          TAG="three-in-one-ipa-${{ github.run_number }}"
+          gh release create "$TAG" ThreeInOne-unsigned.ipa ThreeInOne-unsigned.ipa.sha256 \
+            --title "ThreeInOne unsigned IPA (run ${{ github.run_number }})" \
+            --notes "Unsigned IPA: paint-smear + SolidCraft 3D + CADCraft 2D. Sign with LCsigner/AltStore before installing."
