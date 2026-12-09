@@ -96,14 +96,15 @@ jobs:
           base64 -d -i AppIcon.png.b64 -o AppIcon.png
           mkdir -p WebAssets/paint/tesseract/lang
           cd WebAssets/paint/tesseract
-          curl -sL -o tesseract.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js
-          curl -sL -o worker.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js
-          curl -sL -o tesseract-core-simd.wasm.js https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm.js
-          curl -sL -o tesseract-core-simd.wasm https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm
-          curl -sL -o lang/eng.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz
-          curl -sL -o lang/chi_sim.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_sim@1.0.0/4.0.0_best_int/chi_sim.traineddata.gz
-          find ../.. -name "*.b64" -delete
-          du -sh ../../WebAssets/*
+          curl -fsSL -o tesseract.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js
+          curl -fsSL -o worker.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js
+          curl -fsSL -o tesseract-core-simd.wasm.js https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm.js
+          curl -fsSL -o tesseract-core-simd.wasm https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm
+          curl -fsSL -o lang/eng.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz
+          curl -fsSL -o lang/chi_sim.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_sim@1.0.0/4.0.0_best_int/chi_sim.traineddata.gz
+          for f in tesseract.min.js worker.min.js tesseract-core-simd.wasm.js tesseract-core-simd.wasm lang/eng.traineddata.gz lang/chi_sim.traineddata.gz; do test -s "$f" || { echo "MISSING/EMPTY: $f"; exit 1; }; done
+          find ../../.. -name "*.b64*" -delete
+          du -sh ../../*
       - name: Build unsigned app
         working-directory: three-in-one-ipa/ThreeInOne
         run: |
