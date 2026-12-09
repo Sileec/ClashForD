@@ -132,16 +132,67 @@ jobs:
             .tmp/ads-out/Privacy_Domain.yaml rules/Privacy_Domain.mrs
           ./mihomo convert-ruleset domain yaml \
             .tmp/ads-out/AdvertisingLite_Domain.yaml rules/AdvertisingLite_Domain.mrs
+          ./mihomo convert-ruleset ipcidr yaml \
+            .tmp/ads-out/Privacy_IP.yaml rules/Privacy_IP.mrs
+          ./mihomo convert-ruleset ipcidr yaml \
+            .tmp/ads-out/AdvertisingLite_IP.yaml rules/AdvertisingLite_IP.mrs
 
       # ---------------- 校验 ----------------
       - name: Sanity check
         run: |
-          count="$(ls rules/ | wc -l)"
-          echo "files in rules/: $count (expect at least 26)"
-          test "$count" -ge 26
+          # Exact manifest: a silently dropped/renamed file must fail here,
+          # not degrade to an empty provider at runtime.
+          expected="$(cat <<'EOF'
+          BanAD_domain.mrs
+          BanProgramAD_domain.mrs
+          BanProgramAD_ip.mrs
+          AdvertisingLite.yaml
+          AdvertisingLite_Domain.mrs
+          AdvertisingLite_IP.mrs
+          Amazon_Domain.mrs
+          Apple.yaml
+          Apple_Domain.mrs
+          Apple_IP.mrs
+          ChinaMax.yaml
+          ChinaMax_Domain.mrs
+          ChinaMax_IP.mrs
+          Copilot_Domain.mrs
+          Copilot_IP.mrs
+          Emby.mrs
+          Github.mrs
+          Google_Domain.mrs
+          Microsoft.mrs
+          Netflix_Domain.mrs
+          Netflix_IP.mrs
+          OpenAI_Domain.mrs
+          Privacy.yaml
+          Privacy_Domain.mrs
+          Privacy_IP.mrs
+          Spotify_Domain.mrs
+          Threads_Domain.mrs
+          TikTok_Domain.mrs
+          YouTube_Domain.mrs
+          iCloud.mrs
+          EOF
+          )"
+          actual="$(ls rules/ | sort)"
+          if [ "$actual" != "$(echo "$expected" | sort)" ]; then
+            echo "ERROR: rules/ file set differs from manifest"
+            diff <(echo "$expected" | sort) <(echo "$actual") || true
+            exit 1
+          fi
           if grep -l -i "<html" rules/* 2>/dev/null; then
             echo "ERROR: HTML content detected"; exit 1
           fi
+          # Entry-count floors for the big sets: a near-empty rebuild must fail.
+          check_floor() {
+            n="$(./mihomo convert-ruleset domain mrs "rules/$1" /tmp/floor.txt >/dev/null && grep -c . /tmp/floor.txt)"
+            echo "$1: $n entries (floor $2)"
+            test "$n" -ge "$2"
+          }
+          check_floor AdvertisingLite_Domain.mrs 100000
+          check_floor ChinaMax_Domain.mrs 100000
+          check_floor Privacy_Domain.mrs 30000
           ls -la rules/
 
       # ---------------- 配置体检（Config Doctor） ----------------
