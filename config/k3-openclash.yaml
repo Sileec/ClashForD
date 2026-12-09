@@ -19,7 +19,6 @@
 #   Thriple.yaml 保留在原处，随时可切回。
 mode: rule
 log-level: info
-find-process-mode: off
 ipv6: false
 unified-delay: true
 tcp-concurrent: true
