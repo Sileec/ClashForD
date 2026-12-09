@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>画泥打码 · 账单隐私涂抹</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 16px; background: #f5f5f7; color: #1d1d1f; }
+  h1 { font-size: 20px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  button, label.btn { background: #0071e3; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+  button:disabled { background: #b0b0b5; cursor: default; }
+  button.ghost { background: #e8e8ed; color: #1d1d1f; }
+  #status { font-size: 13px; color: #555; min-height: 18px; }
+  .stage { position: relative; display: inline-block; max-width: 100%; }
+  canvas { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+  #overlay { position: absolute; left: 0; top: 0; pointer-events: none; box-shadow: none; }
+  .note { font-size: 12px; color: #777; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>画泥打码 · 账单隐私涂抹</h1>
+<div class="bar">
+  <label class="btn">上传账单截图<input id="file" type="file" accept="image/*" hidden></label>
+  <button id="detectBtn" disabled>自动框选敏感区</button>
+  <button id="smearBtn" disabled>一键涂抹</button>
+  <button id="exportBtn" class="ghost" disabled>导出 PNG</button>
+  <button id="toggleBtn" class="ghost" disabled>显示/隐藏框选</button>
+</div>
+<div id="status">全程本地处理，图片不上传。</div>
+<div class="stage">
+  <canvas id="view"></canvas>
+  <canvas id="overlay"></canvas>
+</div>
+<div class="note">识别：tesseract.js（eng+chi_sim，本地 WASM）→ Rust/WASM 核心打分（金额/订单号/手机号/身份证/日期）→ 墨迹包围盒精修 → 画泥涂抹（纯轨迹泼溅、核心带不透明度保底 0.95、固定彩色颜料盘按区轮换色相，不从原图取色）。</div>
+
+<script src="./tesseract/tesseract.min.js"></script>
+<script type="module">
+import init, { detect_sensitive, ink_bounds, render_regions } from './pkg/paint_smear.js';
+
+const $ = id => document.getElementById(id);
+const view = $('view'), overlay = $('overlay');
+const vctx = view.getContext('2d'), octx = overlay.getContext('2d');
+let imgData = null;      // original ImageData
+let regions = [];        // refined sensitive regions
+let showBoxes = true;
+let wasmReady = false;
+
+init().then(() => { wasmReady = true; setStatus('核心已加载，上传一张账单截图开始。'); });
+
+function setStatus(s) { $('status').textContent = s; }
+
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const bmp = await createImageBitmap(f);
+  view.width = overlay.width = bmp.width;
+  view.height = overlay.height = bmp.height;
+  vctx.drawImage(bmp, 0, 0);
+  imgData = vctx.getImageData(0, 0, bmp.width, bmp.height);
+  regions = [];
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  $('detectBtn').disabled = !wasmReady;
+  $('smearBtn').disabled = true;
+  $('exportBtn').disabled = false;
+  $('toggleBtn').disabled = true;
+  setStatus(`已载入 ${bmp.width}×${bmp.height}，点「自动框选敏感区」。`);
+});
+
+$('detectBtn').addEventListener('click', async () => {
+  if (!imgData) return;
+  $('detectBtn').disabled = true;
+  setStatus('OCR 识别中…');
+  try {
+    const { data } = await Tesseract.recognize(view, 'eng+chi_sim', {
+      workerPath: './tesseract/worker.min.js',
+      corePath: './tesseract/tesseract-core-simd.wasm.js',
+      langPath: './tesseract/lang',
+      gzip: true,
+    });
+    const words = (data.words || []).map(w => ({
+      text: w.text,
+      x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1,
+      conf: w.confidence,
+    }));
+    const found = JSON.parse(detect_sensitive(JSON.stringify(words), view.width, view.height));
+    // ink-refine + margin expand
+    regions = found.map(r => {
+      const ib = JSON.parse(ink_bounds(imgData.data, view.width, view.height, r.x0, r.y0, r.x1, r.y1));
+      const b = ib && ib.x0 !== undefined ? ib : r;
+      const m = Math.max(4, Math.round((b.y1 - b.y0) * 0.18));
+      return {
+        x0: Math.max(0, b.x0 - m), y0: Math.max(0, b.y0 - m),
+        x1: Math.min(view.width, b.x1 + m), y1: Math.min(view.height, b.y1 + m),
+        kind: r.kind,
+      };
+    });
+    drawBoxes();
+    $('smearBtn').disabled = regions.length === 0;
+    $('toggleBtn').disabled = regions.length === 0;
+    setStatus(regions.length
+      ? `框选到 ${regions.length} 处敏感区（${regions.map(r => r.kind).join('、')}），确认后点「一键涂抹」。`
+      : '未识别到敏感区，可换一张更清晰的截图重试。');
+  } catch (err) {
+    setStatus('识别失败：' + err.message);
+  }
+  $('detectBtn').disabled = false;
+});
+
+function drawBoxes() {
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  if (!showBoxes) return;
+  octx.strokeStyle = '#ff3b30';
+  octx.lineWidth = Math.max(2, view.width / 400);
+  octx.font = `${Math.max(12, view.width / 60)}px sans-serif`;
+  octx.fillStyle = '#ff3b30';
+  for (const r of regions) {
+    octx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+    octx.fillText(r.kind, r.x0, Math.max(12, r.y0 - 4));
+  }
+}
+
+$('toggleBtn').addEventListener('click', () => { showBoxes = !showBoxes; drawBoxes(); });
+
+$('smearBtn').addEventListener('click', () => {
+  if (!imgData || !regions.length) return;
+  $('smearBtn').disabled = true;
+  setStatus('涂抹中…');
+  // let the status paint before the synchronous WASM render
+  setTimeout(() => {
+    const seed = BigInt(Math.floor(Math.random() * 1e9));
+    const out = render_regions(imgData.data, view.width, view.height, JSON.stringify(regions), 'pan', seed);
+    const res = new ImageData(new Uint8ClampedArray(out), view.width, view.height);
+    vctx.putImageData(res, 0, 0);
+    octx.clearRect(0, 0, overlay.width, overlay.height);
+    setStatus('涂抹完成，可导出 PNG。');
+    $('smearBtn').disabled = false;
+  }, 30);
+});
+
+$('exportBtn').addEventListener('click', () => {
+  const url = view.toDataURL('image/png');
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.savePhoto) {
+    window.webkit.messageHandlers.savePhoto.postMessage(url);
+    setStatus('已发送到相册保存…');
+  } else {
+    const a = document.createElement('a');
+    a.download = 'paint-smear-redacted.png';
+    a.href = url;
+    a.click();
+  }
+});
+
+// Native file injection: Swift shell calls window.__injectImage(base64, name)
+window.__injectImage = async (base64, name) => {
+  const res = await fetch('data:image/png;base64,' + base64);
+  const blob = await res.blob();
+  const bmp = await createImageBitmap(blob);
+  view.width = overlay.width = bmp.width;
+  view.height = overlay.height = bmp.height;
+  vctx.drawImage(bmp, 0, 0);
+  imgData = vctx.getImageData(0, 0, bmp.width, bmp.height);
+  regions = [];
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  $('detectBtn').disabled = !wasmReady;
+  $('smearBtn').disabled = true;
+  $('exportBtn').disabled = false;
+  $('toggleBtn').disabled = true;
+  setStatus(`已载入 ${name || '图片'} ${bmp.width}×${bmp.height}，点「自动框选敏感区」。`);
+};
+window.__paintReady = () => wasmReady;
+</script>
+</body>
+</html>
