@@ -144,7 +144,12 @@ def apply_alibaba_filter(domain_rules, other_rules):
 
 
 def write_classical(path: Path, name: str, sources, domain_rules, other_rules):
-    """Classical yaml: payload holds ONLY non-domain rules (KEYWORD / IP / etc.).
+    """Classical yaml: payload holds ONLY KEYWORD / WILDCARD rules.
+
+    IP rules are split into <name>_IP.yaml (ipcidr, converted to MRS):
+    a classical set containing IP-CIDR entries makes mihomo resolve every
+    domain that reaches it during rule matching, defeating fake-ip.
+    IP sets are referenced with no-resolve instead (verified 2026-12-09).
 
     This matches BM7's convention: the DOMAIN / DOMAIN-SUFFIX entries live
     in the _Domain file (converted to MRS), while the classical file carries
@@ -152,10 +157,23 @@ def write_classical(path: Path, name: str, sources, domain_rules, other_rules):
     same: its AdvertisingLite.yaml header says TOTAL 38066 with a 375-line
     payload).
     """
+    ip_rules = [(t, v) for t, v in other_rules if t in IP_TYPES]
+    other_rules = [(t, v) for t, v in other_rules if t not in IP_TYPES]
+    if ip_rules:
+        ip_path = path.with_name(f"{name}_IP.yaml")
+        ip_lines = [
+            f"# NAME: {name}_IP",
+            "# AUTHOR: Sileec/ClashForD (self-aggregated)",
+            "# BEHAVIOR: ipcidr",
+            f"# TOTAL: {len(ip_rules)}",
+            "payload:",
+        ]
+        ip_lines += [f"  - {v}" for _, v in ip_rules]
+        ip_path.write_text("\n".join(ip_lines) + "\n", encoding="utf-8")
     counts = {}
-    for t, _ in domain_rules + other_rules:
+    for t, _ in domain_rules + other_rules + ip_rules:
         counts[t] = counts.get(t, 0) + 1
-    total = len(domain_rules) + len(other_rules)
+    total = len(domain_rules) + len(other_rules) + len(ip_rules)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     lines = [
         f"# NAME: {name}",
@@ -194,7 +212,9 @@ def write_domain(path: Path, name: str, sources, domain_rules):
         if t == "DOMAIN":
             lines.append(f"  - '{v}'")
         else:
-            lines.append(f"  - '.{v}'")
+            # MRS "+." = apex + suffix. Plain ".x" is suffix-only and would
+            # lose the apex domain (verified against mihomo 1.19.31).
+            lines.append(f"  - '+.{v}'")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return total
 

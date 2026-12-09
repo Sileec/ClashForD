@@ -6,8 +6,7 @@
 # DOMAIN-KEYWORD: 2
 # DOMAIN-SUFFIX: 40389
 # DOMAIN-WILDCARD: 8
-# IP-CIDR: 9
-# TOTAL: 40419
+# TOTAL: 40410
 payload:
   - DOMAIN-KEYWORD,-p2p-v2.pull.yximgs.com
   - DOMAIN-KEYWORD,-p2p.pull.yximgs.com
@@ -19,12 +18,3 @@ payload:
   - DOMAIN-WILDCARD,p2plive-*.douyucdn.cn
   - DOMAIN-WILDCARD,stun*.douyucdn.cn
   - DOMAIN-WILDCARD,upos-sz-302*.bilivideo.com
-  - IP-CIDR,0.0.0.1/32
-  - IP-CIDR,109.123.233.251/32
-  - IP-CIDR,185.193.38.148/32
-  - IP-CIDR,34.215.155.61/32
-  - IP-CIDR,35.194.26.233/32
-  - IP-CIDR,35.239.57.233/32
-  - IP-CIDR,44.228.85.26/32
-  - IP-CIDR,45.32.105.134/32
-  - IP-CIDR,77.162.125.199/32

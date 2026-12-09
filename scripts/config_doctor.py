@@ -292,6 +292,64 @@ def check_mrs_pcc_drift(rules_dir: Path, mihomo: Path, check: Check):
         check.ok(f"geosite Apple_Domain 仍覆盖应覆盖的 {len(MRS_EXPECTED_DOMAINS)} 个 PCC 域名（{len(entries)} 条）")
 
 
+def check_provider_files(data, rules_dir: Path, check: Check):
+    """provider URL 的文件名必须在 rules/ 中存在，且 rules/ 中每个文件都被引用。
+
+    文件改名/误删后 provider 运行时 404 加载为空集、规则静默失效；
+    只查"引用有定义"（检查 7）挡不住这一类。
+    """
+    providers = data.get("rule-providers") or {}
+    referenced = {}
+    for name, spec in providers.items():
+        url = (spec or {}).get("url") or ""
+        fname = url.rsplit("/", 1)[-1]
+        if fname:
+            referenced[fname] = name
+    on_disk = {p.name for p in rules_dir.iterdir() if p.is_file()} if rules_dir.is_dir() else set()
+    missing = sorted(set(referenced) - on_disk)
+    orphaned = sorted(on_disk - set(referenced))
+    if missing:
+        check.fail("以下 provider 的 URL 文件在 rules/ 中不存在（运行时将加载为空集）：" + ", ".join(missing))
+    if orphaned:
+        check.fail("以下 rules/ 文件未被任何 provider 引用（清单与配置脱节）：" + ", ".join(orphaned))
+    if not missing and not orphaned:
+        check.ok(f"provider 与 rules/ 文件一一对应（{len(referenced)} 个）")
+
+
+def check_no_resolve_discipline(data, rules, rules_dir: Path, check: Check):
+    """IP 类规则不得在匹配期触发本地 DNS 解析（fake-ip 的核心收益）。
+
+    - ipcidr behavior 的 RULE-SET 行必须带 no-resolve；
+    - classical 残余文件不得含 IP-CIDR/IP-CIDR6 条目（IP 条目走 ipcidr 集 + no-resolve）。
+    2026-12-09 实测：无 no-resolve 的 ipcidr 集与含 IP 条目的 classical 集
+    都会让穿过的域名连接先付一次真实解析。
+    """
+    providers = data.get("rule-providers") or {}
+    bad = []
+    for lineno, rtype, value, policy, raw in rules:
+        if rtype != "RULE-SET":
+            continue
+        spec = providers.get(value) or {}
+        if spec.get("behavior") == "ipcidr" and "no-resolve" not in raw:
+            bad.append(f"{lineno} 行 RULE-SET,{value} 缺 no-resolve")
+    for name, spec in providers.items():
+        if (spec or {}).get("behavior") != "classical":
+            continue
+        fname = ((spec or {}).get("url") or "").rsplit("/", 1)[-1]
+        fpath = rules_dir / fname
+        if not fpath.exists():
+            continue
+        for line in fpath.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if s.startswith("- IP-CIDR,") or s.startswith("- IP-CIDR6,"):
+                bad.append(f"{fname} 含 IP 条目（应拆到 ipcidr 集）: {s}")
+                break
+    if bad:
+        check.fail("；".join(bad))
+    else:
+        check.ok("ipcidr RULE-SET 均带 no-resolve，classical 残余无 IP 条目")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="ClashForD 配置体检")
     parser.add_argument("--config", default="config/whisper-scheme-selfhost.yaml")
@@ -328,6 +386,12 @@ def main() -> int:
     c8 = Check("8 策略组引用存在")
     check_policy_refs(data, rules, c8)
     checks.append(c8)
+    c10 = Check("10 provider 与规则文件对应")
+    check_provider_files(data, Path(args.rules), c10)
+    checks.append(c10)
+    c11 = Check("11 no-resolve 纪律（防匹配期解析）")
+    check_no_resolve_discipline(data, rules, Path(args.rules), c11)
+    checks.append(c11)
     if args.mihomo:
         c9 = Check("9 geosite Apple_Domain 漂移（WARN）")
         check_mrs_pcc_drift(Path(args.rules), Path(args.mihomo).resolve(), c9)
