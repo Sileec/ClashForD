@@ -96,6 +96,9 @@ jobs:
           curl -fsSL --retry 3 -o NobyDa-AD_Block.txt \
             https://raw.githubusercontent.com/NobyDa/ND-AD/master/Surge/AD_Block.txt \
             && echo "ok NobyDa-AD_Block.txt"
+          curl -fsSL --retry 3 -o blockAds.plugin \
+            https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/blockAds.plugin \
+            && echo "ok blockAds.plugin"
           cd ../..
 
       # ---------------- ACL4SSR（直接同步，不经转制） ----------------
@@ -125,7 +128,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/aggregate-ads.py --src .tmp/ads --out .tmp/ads-out \
-            --with-anti-ad --with-nobyda
+            --with-anti-ad --with-nobyda --with-wool
           cp .tmp/ads-out/Privacy.yaml rules/Privacy.yaml
           cp .tmp/ads-out/AdvertisingLite.yaml rules/AdvertisingLite.yaml
           ./mihomo convert-ruleset domain yaml \
