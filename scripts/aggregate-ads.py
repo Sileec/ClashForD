@@ -23,6 +23,7 @@ Design notes:
 """
 
 import argparse
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -90,6 +91,108 @@ def parse_plain_domains(path: Path):
         if not domain or domain == CANARY:
             continue
         rules.append(("DOMAIN-SUFFIX", domain))
+    return rules
+
+
+# fmz200 wool_scripts blockAds.plugin intake (reviewed 2026-12-10).
+# The plugin's [Rule] section is a per-app curated REJECT list, but it also
+# rejects functional hosts (core APIs, Safe Browsing, payment/push infra)
+# that are tolerable in Loon's MITM context yet would break apps under
+# mihomo's all-or-nothing domain REJECT. WOOL_DROP holds those back;
+# re-review when the plugin adds new app groups.
+WOOL_DROP = {
+    "api.iqiyi.com", "launch.apple.com", "qwapi.apple.com",
+    "proxy.safebrowsing.apple", "token.safebrowsing.apple",
+    "safebrowsing.apple", "safebrowsing.g.applimg.com",
+    "safebrowsing.googleapis.com", "lc.map.baidu.com", "dns.google",
+    "api.biliapi.com", "app.biliapi.com", "api.biliapi.net",
+    "app.biliapi.net", "aboard.apilocate.amap.com", "apiinit.amap.com",
+    "icloud-amap.com", "fonts.gstatic.cn", "api.jr.mi.com",
+    "open.ximalaya.com", "upos-app.ximalaya.com", "switch.cup.com.cn",
+    "tysdk.95516.com", "navigis.uc.cn", "order.sm.cn",
+    "access.open.uc.cn", "emoji.uc.cn", "voice-service.uc.cn",
+    "v.uc.cn", "coral.uc.cn", "cartoonapi.uc.cn",
+    "umessage-online-zb.uc.cn", "api.c.uc.cn", "cms.uc.cn",
+    "feedback.uc.cn", "holmeshelptest.uc.cn", "ucdc-upaas.uc.cn",
+    "aid.m.taobao.com", "r1.ykimg.com", "fans.m.tmall.com",
+    "lobmuc.cn", "docer.com", "iciba.com", "v2.hunantv.com",
+    "pp-cdnfile2pcdn.msstatic.com", "huyafile.msstatic.com",
+    "livewebbs2.msstatic.com", "business.msstatic.com",
+    "ddfs-public.ddimg.mobi", "msync-im1-vip6-std.easemob.com",
+    "security-lq.snssdk.com", "amsweb-cdn-gz-1258344696.file.myqcloud.com",
+    "wallpaper-1258344696.file.myqcloud.com",
+    "push-service-ios.sginput.qq.com", "cdn.soulapp.cn", "truste.com",
+    "rumble.com", "partner.uc.cn", "uczzd.cn", "ranfenghd.com",
+    "rhdc-acs.youku.com", "apiv4-iyes.youku.com", "amdc.m.youku.com",
+    "et.ykccn.com", "appcloud.zhihu.com", "image.box.xiaomi.com",
+    "tpns.qq.com", "info4.video.qq.com", "info6.video.qq.com",
+    "qzs.qq.com", "l.qq.com", "tosv.byted.org", "tosv.boe.byted.org",
+    "frontier-aweme-hl.snssdk.com", "frontier-aweme.snssdk.com",
+    "frontier-quic-test.bytedance.com", "i-lq.snssdk.com",
+    "is-lq.snssdk.com", "ug-sinfonlinea.bytedance.com",
+    "v6-novelapp.ixigua.com", "novelapp.ixigua.com",
+    "default.ixigua.com", "jdqd.jd.com", "qiyukf.com",
+    "apis.alenable.com", "rc-topic-api.bz.mgtv.com",
+    "lf9-cdn-tos.bytegecko.com", "normal-lq.zijieapi.com",
+    "m.suning.com", "searchrecommend.kugou.com", "c1img.ali.kugou.com",
+    "kgstaticdlbssdlbig.tx.kugou.com", "medicine.lanjiyin.com.cn",
+    "me.api.moji.com", "insurance.lianwifi.com", "config.y5en.com",
+    "mpos-pic.helipay.com", "ossp.voicecloud.cn", "api.freed.so",
+    "pc.suishenyun.net", "v0-client-lz.rili.cn", "img1.czb365.com",
+}
+
+# Plugin KEYWORD entries kept as keywords (ad-tech substring tokens).
+# Hostname-shaped keywords are converted to DOMAIN-SUFFIX instead;
+# other keywords are dropped.
+WOOL_KEYWORD_KEEP = {
+    "in-page-push", "pangolin-sdk-toutiao", "pglstatp-toutiao",
+    "asiad.byteactivity", "adform", "mathtag", "dtscout", "umeng",
+    "-ad-sign.byteimg.com", "-ad.byteoversea.com", "-tos.pstatp.com",
+}
+
+_DOMAIN_RE = re.compile(
+    r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
+
+
+def _wool_dropped(domain: str) -> bool:
+    labels = domain.split(".")
+    return any(".".join(labels[i:]) in WOOL_DROP
+               for i in range(len(labels) - 1))
+
+
+def parse_wool_plugin(path: Path):
+    """Parse fmz200 blockAds.plugin [Rule] section (REJECT family only)."""
+    rules = []
+    in_rule = False
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if line == "[Rule]":
+            in_rule = True
+            continue
+        if in_rule and line.startswith("["):
+            break
+        if not in_rule or not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) < 3:
+            continue
+        rtype, value, policy = parts[0].upper(), parts[1], parts[2].upper()
+        if policy not in ("REJECT", "REJECT-DROP", "REJECT-NO-DROP"):
+            continue
+        if rtype in ("DOMAIN", "DOMAIN-SUFFIX"):
+            value = normalize_domain(value)
+            if not _DOMAIN_RE.match(value) or not value.rsplit(".", 1)[-1].isalpha():
+                continue
+            if _wool_dropped(value):
+                continue
+            rules.append((rtype, value))
+        elif rtype == "DOMAIN-KEYWORD":
+            kw = value.strip().lower()
+            if kw in WOOL_KEYWORD_KEEP:
+                rules.append(("DOMAIN-KEYWORD", kw))
+            elif _DOMAIN_RE.match(kw) and kw.rsplit(".", 1)[-1].isalpha():
+                if not _wool_dropped(kw):
+                    rules.append(("DOMAIN-SUFFIX", kw))
     return rules
 
 
@@ -262,6 +365,9 @@ def main():
     ap.add_argument("--with-nobyda", action="store_true",
                     help="include NobyDa ND-AD in AdvertisingLite (frozen since 2021-02-27,"
                          " but source of ~99%% of BM7 AdLite entries the fresh sources miss)")
+    ap.add_argument("--with-wool", action="store_true",
+                    help="include fmz200 blockAds.plugin [Rule] REJECT entries"
+                         " (WOOL_DROP holds back functional hosts)")
     args = ap.parse_args()
 
     src = args.src
@@ -282,6 +388,8 @@ def main():
         ad_inputs.append((src / "anti-ad-domains.txt", parse_plain_domains))
     if args.with_nobyda:
         ad_inputs.append((src / "NobyDa-AD_Block.txt", parse_plain_domains))
+    if args.with_wool:
+        ad_inputs.append((src / "blockAds.plugin", parse_wool_plugin))
     build("AdvertisingLite", ad_inputs, args.out, alibaba=True)
 
 
