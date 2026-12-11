@@ -1,12 +1,17 @@
 # NAME: AdvertisingLite
 # AUTHOR: Sileec/ClashForD (self-aggregated)
-# UPDATED: 2026-12-10 09:17:00
-# SOURCES: BanAD.list, BanEasyList.list, BanEasyListChina.list, anti-ad-domains.txt, NobyDa-AD_Block.txt
-# DOMAIN-KEYWORD: 23
-# DOMAIN-SUFFIX: 131727
+# UPDATED: 2026-12-11 10:49:44
+# SOURCES: BanAD.list, BanEasyList.list, BanEasyListChina.list, anti-ad-domains.txt, NobyDa-AD_Block.txt, blockAds.plugin
+# DOMAIN: 69
+# DOMAIN-KEYWORD: 34
+# DOMAIN-SUFFIX: 132765
 # IP-CIDR: 109
-# TOTAL: 131859
+# TOTAL: 132977
 payload:
+  - DOMAIN-KEYWORD,-ad-sign.byteimg.com
+  - DOMAIN-KEYWORD,-ad.byteoversea.com
+  - DOMAIN-KEYWORD,-tos.pstatp.com
+  - DOMAIN-KEYWORD,adform
   - DOMAIN-KEYWORD,admarvel
   - DOMAIN-KEYWORD,admaster
   - DOMAIN-KEYWORD,adsage
@@ -18,15 +23,22 @@ payload:
   - DOMAIN-KEYWORD,adwords
   - DOMAIN-KEYWORD,applovin
   - DOMAIN-KEYWORD,appsflyer
+  - DOMAIN-KEYWORD,asiad.byteactivity
   - DOMAIN-KEYWORD,domob
+  - DOMAIN-KEYWORD,dtscout
   - DOMAIN-KEYWORD,duomeng
   - DOMAIN-KEYWORD,dwtrack
   - DOMAIN-KEYWORD,guanggao
+  - DOMAIN-KEYWORD,in-page-push
+  - DOMAIN-KEYWORD,mathtag
   - DOMAIN-KEYWORD,omgmta
   - DOMAIN-KEYWORD,omniture
+  - DOMAIN-KEYWORD,pangolin-sdk-toutiao
   - DOMAIN-KEYWORD,partnerad
+  - DOMAIN-KEYWORD,pglstatp-toutiao
   - DOMAIN-KEYWORD,pingfore
   - DOMAIN-KEYWORD,socdm
   - DOMAIN-KEYWORD,supersonicads
+  - DOMAIN-KEYWORD,umeng
   - DOMAIN-KEYWORD,wlmonitor
   - DOMAIN-KEYWORD,zjtoolbar
