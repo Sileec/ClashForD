@@ -1,12 +1,12 @@
 # NAME: AdvertisingLite
 # AUTHOR: Sileec/ClashForD (self-aggregated)
-# UPDATED: 2026-12-12 10:54:54
+# UPDATED: 2026-12-13 09:00:37
 # SOURCES: BanAD.list, BanEasyList.list, BanEasyListChina.list, anti-ad-domains.txt, NobyDa-AD_Block.txt, blockAds.plugin
-# DOMAIN: 69
+# DOMAIN: 70
 # DOMAIN-KEYWORD: 34
-# DOMAIN-SUFFIX: 132765
+# DOMAIN-SUFFIX: 132768
 # IP-CIDR: 109
-# TOTAL: 132977
+# TOTAL: 132981
 payload:
   - DOMAIN-KEYWORD,-ad-sign.byteimg.com
   - DOMAIN-KEYWORD,-ad.byteoversea.com
