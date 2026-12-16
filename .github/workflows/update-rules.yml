@@ -5,7 +5,9 @@
 #         → filter 脚本（scripts/，kiki 开源，原样引入）
 #         → mihomo convert-ruleset 转 MRS
 #         → commit 到本仓库 rules/
-# kiki 已从链条中摘除。ACL4SSR 的 3 个文件沿用直接同步（kiki 也不产它们）。
+# kiki 已从链条中摘除。ACL4SSR 只剩 BanProgramAD_ip.mrs 直接同步
+# （BanAD/BanProgramAD 域名集与 Privacy_Domain 已于 phase-2 去重
+# 2026-12-16 并入 AdvertisingLite 自聚合，provider 30→27）。
 #
 # 例外（自聚合，不走 BM7）：AdvertisingLite 与 Privacy 由
 # scripts/aggregate-ads.py 从 ACL4SSR + skk.moe + anti-AD + NobyDa
@@ -83,7 +85,7 @@ jobs:
           mkdir -p .tmp/ads
           cd .tmp/ads
           A=https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash
-          for f in BanEasyPrivacy.list BanAD.list BanEasyList.list BanEasyListChina.list; do
+          for f in BanEasyPrivacy.list BanAD.list BanProgramAD.list BanEasyList.list BanEasyListChina.list; do
             curl -fsSL --retry 3 -o "$f" "$A/$f" && echo "ok $f"
           done
           curl -fsSL --retry 3 -o reject-drop.conf \
@@ -107,7 +109,7 @@ jobs:
           set -euo pipefail
           cd rules
           A=https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/mrs
-          for f in BanAD_domain.mrs BanProgramAD_domain.mrs BanProgramAD_ip.mrs; do
+          for f in BanProgramAD_ip.mrs; do
             curl -fsSL --retry 3 -o "$f" "$A/$f" && echo "ok $f"
           done
           cd ..
@@ -132,8 +134,6 @@ jobs:
           cp .tmp/ads-out/Privacy.yaml rules/Privacy.yaml
           cp .tmp/ads-out/AdvertisingLite.yaml rules/AdvertisingLite.yaml
           ./mihomo convert-ruleset domain yaml \
-            .tmp/ads-out/Privacy_Domain.yaml rules/Privacy_Domain.mrs
-          ./mihomo convert-ruleset domain yaml \
             .tmp/ads-out/AdvertisingLite_Domain.yaml rules/AdvertisingLite_Domain.mrs
           ./mihomo convert-ruleset ipcidr yaml \
             .tmp/ads-out/Privacy_IP.yaml rules/Privacy_IP.mrs
@@ -146,8 +146,6 @@ jobs:
           # Exact manifest: a silently dropped/renamed file must fail here,
           # not degrade to an empty provider at runtime.
           expected="$(cat <<'EOF'
-          BanAD_domain.mrs
-          BanProgramAD_domain.mrs
           BanProgramAD_ip.mrs
           AdvertisingLite.yaml
           AdvertisingLite_Domain.mrs
@@ -169,7 +167,6 @@ jobs:
           Netflix_IP.mrs
           OpenAI_Domain.mrs
           Privacy.yaml
-          Privacy_Domain.mrs
           Privacy_IP.mrs
           Spotify_Domain.mrs
           Threads_Domain.mrs
@@ -195,7 +192,6 @@ jobs:
           }
           check_floor AdvertisingLite_Domain.mrs 100000
           check_floor ChinaMax_Domain.mrs 100000
-          check_floor Privacy_Domain.mrs 30000
           ls -la rules/
 
       # ---------------- 配置体检（Config Doctor） ----------------

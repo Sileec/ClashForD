@@ -4,7 +4,10 @@
 Replaces the blackmatrix7 dependency for AdvertisingLite and Privacy.
 Sources (all verified live 2026-11-13):
   Privacy:        ACL4SSR BanEasyPrivacy.list + skk.moe reject-drop/no-drop.conf
-  AdvertisingLite: ACL4SSR BanAD.list + BanEasyList.list + BanEasyListChina.list
+                  (classical + IP only; domain rules fold into
+                  AdvertisingLite since phase-2 dedup 2026-12-16)
+  AdvertisingLite: ACL4SSR BanAD.list + BanProgramAD.list + BanEasyList.list
+                  + BanEasyListChina.list + Privacy domain rules
                   (+ optional anti-AD anti-ad-domains.txt, --with-anti-ad)
 
 Outputs (mihomo formats, same shape as the current BM7-derived files):
@@ -196,6 +199,24 @@ def parse_wool_plugin(path: Path):
     return rules
 
 
+def parse_typed_file_wool_filtered(path: Path):
+    """parse_typed_file + WOOL_DROP functional-host holdback.
+
+    Used for BanProgramAD.list (phase-2 dedup, 2026-12-16): its unique
+    entries l.qq.com / m.uczzd.cn are functional hosts the wool review
+    already held back; merging the list must not re-reject them.
+    """
+    rules = parse_typed_file(path)
+    # IP entries duplicate BanProgramAD_ip.mrs (kept as its own provider).
+    rules = [(t, v) for t, v in rules if t not in IP_TYPES]
+    kept = [(t, v) for t, v in rules
+            if t not in ("DOMAIN", "DOMAIN-SUFFIX") or not _wool_dropped(v)]
+    held = len(rules) - len(kept)
+    if held:
+        print(f"  {path.name}: WOOL_DROP held back {held} functional hosts")
+    return kept
+
+
 def dedup_subsumption(rules):
     """Dedup + suffix subsumption. Returns (domain_rules, other_rules).
 
@@ -322,8 +343,15 @@ def write_domain(path: Path, name: str, sources, domain_rules):
     return total
 
 
-def build(name: str, inputs, outdir: Path, alibaba: bool):
-    """inputs: list of (path, parser). Returns stats dict."""
+def build(name: str, inputs, outdir: Path, alibaba: bool,
+          extra_rules=None, extra_label=None, domain_file=True):
+    """inputs: list of (path, parser). Returns stats dict.
+
+    extra_rules: pre-parsed (type, value) rules merged into this build
+    (phase-2 dedup: Privacy domain rules fold into AdvertisingLite so
+    Privacy_Domain.mrs no longer needs its own provider).
+    domain_file=False skips writing <name>_Domain.yaml.
+    """
     rules = []
     sources = []
     for path, parser in inputs:
@@ -331,6 +359,10 @@ def build(name: str, inputs, outdir: Path, alibaba: bool):
         print(f"  {path.name}: {len(parsed)} rules")
         rules.extend(parsed)
         sources.append(path.name)
+    if extra_rules:
+        print(f"  {extra_label}: {len(extra_rules)} rules (merged)")
+        rules.extend(extra_rules)
+        sources.append(extra_label)
     print(f"  raw total: {len(rules)}")
     domain_rules, other_rules = dedup_subsumption(rules)
     print(f"  after dedup+subsumption: {len(domain_rules)} domain, {len(other_rules)} other")
@@ -342,10 +374,13 @@ def build(name: str, inputs, outdir: Path, alibaba: bool):
     classical_total = write_classical(
         outdir / f"{name}.yaml", name, sources, domain_rules, other_rules
     )
-    domain_total = write_domain(
-        outdir / f"{name}_Domain.yaml", name, sources, domain_rules
-    )
-    print(f"  wrote {name}.yaml ({classical_total}) + {name}_Domain.yaml ({domain_total})")
+    domain_total = 0
+    if domain_file:
+        domain_total = write_domain(
+            outdir / f"{name}_Domain.yaml", name, sources, domain_rules
+        )
+    print(f"  wrote {name}.yaml ({classical_total})"
+          + (f" + {name}_Domain.yaml ({domain_total})" if domain_file else ""))
     return {
         "name": name,
         "raw": len(rules),
@@ -372,15 +407,32 @@ def main():
 
     src = args.src
     print("== Privacy ==")
-    build("Privacy", [
+    privacy = build("Privacy", [
         (src / "BanEasyPrivacy.list", parse_typed_file),
         (src / "reject-drop.conf", parse_typed_file),
         (src / "reject-no-drop.conf", parse_typed_file),
-    ], args.out, alibaba=False)
+    ], args.out, alibaba=False, domain_file=False)
+
+    # Phase-2 dedup (2026-12-16): Privacy_Domain was 98.6% suffix-covered
+    # by AdvertisingLite; fold its domain rules into AdvertisingLite
+    # (dedup+subsumption absorbs the overlap, ~575 unique entries survive)
+    # and drop the separate provider. WOOL_DROP holdback applies to the
+    # merged entries so functional hosts stay un-rejected. Privacy
+    # classical (keyword/wildcard) and Privacy_IP keep their providers.
+    privacy_domain = [(t, v) for t, v in privacy["domain_rules"]
+                      if not _wool_dropped(v)]
+    held = len(privacy["domain_rules"]) - len(privacy_domain)
+    if held:
+        print(f"  Privacy merge: WOOL_DROP held back {held} functional hosts")
 
     print("== AdvertisingLite ==")
     ad_inputs = [
         (src / "BanAD.list", parse_typed_file),
+        # Phase-2 dedup: BanProgramAD_domain.mrs was 99.3% covered;
+        # merge its source list instead of syncing the MRS. Unique
+        # survivors: f10.baidu.com + keyword omgmtaw (alicdn entries
+        # fall to the alibaba filter, l.qq.com/m.uczzd.cn to WOOL_DROP).
+        (src / "BanProgramAD.list", parse_typed_file_wool_filtered),
         (src / "BanEasyList.list", parse_typed_file),
         (src / "BanEasyListChina.list", parse_typed_file),
     ]
@@ -390,7 +442,8 @@ def main():
         ad_inputs.append((src / "NobyDa-AD_Block.txt", parse_plain_domains))
     if args.with_wool:
         ad_inputs.append((src / "blockAds.plugin", parse_wool_plugin))
-    build("AdvertisingLite", ad_inputs, args.out, alibaba=True)
+    build("AdvertisingLite", ad_inputs, args.out, alibaba=True,
+          extra_rules=privacy_domain, extra_label="Privacy(domain-merged)")
 
 
 if __name__ == "__main__":

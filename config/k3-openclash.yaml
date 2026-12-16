@@ -553,10 +553,7 @@ rules:
 - RULE-SET,AdvertisingLite_Domain,REJECT
 - RULE-SET,AdvertisingLite_IP,REJECT,no-resolve
 - RULE-SET,Privacy,REJECT
-- RULE-SET,Privacy_Domain,REJECT
 - RULE-SET,Privacy_IP,REJECT,no-resolve
-- RULE-SET,ACL4SSR_BanAD,REJECT
-- RULE-SET,ACL4SSR_BanProgramAD,REJECT
 - RULE-SET,ACL4SSR_BanProgramAD_iP,REJECT,no-resolve
 - DOMAIN-SUFFIX,aicoin.com,PROXY-Gate
 - DOMAIN-SUFFIX,coinbase.com,PROXY-Gate
@@ -816,30 +813,12 @@ rule-providers:
     format: yaml
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Privacy.yaml
-  Privacy_Domain:
-    type: http
-    behavior: domain
-    format: mrs
-    interval: 86400
-    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Privacy_Domain.mrs
   Privacy_IP:
     type: http
     behavior: ipcidr
     format: mrs
     interval: 86400
     url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/Privacy_IP.mrs
-  ACL4SSR_BanAD:
-    type: http
-    behavior: domain
-    format: mrs
-    interval: 86400
-    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/BanAD_domain.mrs
-  ACL4SSR_BanProgramAD:
-    type: http
-    behavior: domain
-    format: mrs
-    interval: 86400
-    url: https://raw.githubusercontent.com/Sileec/ClashForD/main/rules/BanProgramAD_domain.mrs
   ACL4SSR_BanProgramAD_iP:
     type: http
     behavior: ipcidr
