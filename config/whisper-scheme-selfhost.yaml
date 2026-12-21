@@ -21,6 +21,7 @@ dns:
   prefer-h3: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.0/16
+  fake-ip-range6: fdfe:dcba:9876::1/64
   default-nameserver:
   - 223.5.5.5
   - 119.29.29.29
