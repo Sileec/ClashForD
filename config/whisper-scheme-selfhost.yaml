@@ -314,6 +314,8 @@ rules:
 # 以下规则为广告规则集误匹配，因此需放在广告规则集之前
 - DOMAIN,hatch.metaaivm.com,Meta
 - DOMAIN,statsig.anthropic.com,Claude
+# B站PCDN视频流，被AdvertisingLite误杀致网页视频刷不出来（2026-12-23 mini实测）
+- DOMAIN-SUFFIX,mcdn.bilivideo.cn,DIRECT
 - RULE-SET,AdvertisingLite,REJECT
 - RULE-SET,AdvertisingLite_Domain,REJECT
 - RULE-SET,AdvertisingLite_IP,REJECT,no-resolve
