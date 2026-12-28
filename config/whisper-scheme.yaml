@@ -312,6 +312,7 @@ rules:
   - DOMAIN,images.workoscdn.com,GPT
   - DOMAIN,workos.imgix.net,GPT
   - DOMAIN,setup.workos.com,GPT
+  - DOMAIN,frontend-apps-multi-region.workos.com,GPT
   - DOMAIN,ct.sendgrid.net,GPT
   - DOMAIN,oaistatsig.com,GPT
   - DOMAIN,rum.browser-intake-datadoghq.com,GPT
